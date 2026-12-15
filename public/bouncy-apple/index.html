@@ -332,9 +332,11 @@ $('snd').addEventListener('pointerdown',e=>{
 
 /* ---------- physics state ---------- */
 const G=-32,KC=170,DC=7,TAU=Math.PI*2;
-/* top flip speed (rad/s). A flip that would need more spin than this (too many flip taps
-   too fast, or too low) can't finish in time, and the apple can come down on its apple side. */
-const WMAX=15;
+/* flips spin at one fixed speed (rad/s): about 0.63 s per full turn, whatever the jump.
+   Nothing snaps an unfinished flip back: the apple lands the way it is facing at touchdown.
+   So each flip needs its own air time. A second flip tapped too early in the jump, or too
+   many flips for the height, comes down upside down on the apple. */
+const FLIP_W=10;
 const PENALTY=150;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
@@ -402,7 +404,7 @@ function land(v){
   const nx=Math.floor((Math.abs(dX)+0.65)/TAU),nz=Math.floor((Math.abs(dZ)+0.65)/TAU);
   const wx=wrap(rx),wz=wrap(rz),t=tilt(wx,wz);
   if(t<0.65){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
-  else if(t<1.75){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
+  else if(t<Math.PI/2){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
   else{
     if(Math.abs(wx)>=Math.abs(wz)){restX=wx>0?Math.PI:-Math.PI;restZ=0}
     else{restZ=wz>0?Math.PI:-Math.PI;restX=0}
@@ -437,8 +439,8 @@ stat();
 let hinted=true;
 function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function ptsPop(text,color){const el=$('pts');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
-function setX(T){vrx=clamp((rxT-rx)/(T*0.78),-WMAX,WMAX);flipX=true;vry*=0.3}
-function setZ(T){vrz=clamp((rzT-rz)/(T*0.78),-WMAX,WMAX);flipZ=true;vry*=0.3}
+function setX(){vrx=Math.sign(rxT-rx)*FLIP_W;flipX=vrx!==0;vry*=0.3}
+function setZ(){vrz=Math.sign(rzT-rz)*FLIP_W;flipZ=vrz!==0;vry*=0.3}
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
@@ -448,21 +450,21 @@ function kick(ox,oy,charge=0){
   if(fresh){combo=1;peak=Math.max(0,py);x0=rx;z0=rz;jumpDone=false}
   else{combo++;pop(`x${combo}!`,'#ffd23f')}
   recover=false;
-  const T=Math.max(0.25,(vy+Math.sqrt(vy*vy-2*G*Math.max(0,py)))/-G);
   /* on the apple side: half a turn puts it back on its forks (a flip tap adds a full flip on top) */
-  if(restX){const d=(flip&&vert)?(oy<0?1:-1):(restX>0?-1:1);rxT=restX+d*Math.PI+((flip&&vert)?d*TAU:0);setX(T);restX=0}
+  if(restX){const d=(flip&&vert)?(oy<0?1:-1):(restX>0?-1:1);rxT=restX+d*Math.PI+((flip&&vert)?d*TAU:0);setX();restX=0}
   else if(flip&&vert){
     /* below the apple = front flip (top comes toward you), above = backflip */
-    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;setX(T);
+    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;setX();
   }
-  if(restZ){const d=(flip&&!vert)?(ox>0?1:-1):(restZ>0?-1:1);rzT=restZ+d*Math.PI+((flip&&!vert)?d*TAU:0);setZ(T);restZ=0}
+  if(restZ){const d=(flip&&!vert)?(ox>0?1:-1):(restZ>0?-1:1);rzT=restZ+d*Math.PI+((flip&&!vert)?d*TAU:0);setZ();restZ=0}
   else if(flip&&!vert){
     /* left or right of the apple = side flip away from the tap */
-    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;setZ(T);
+    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;setZ();
   }
   if(!flip&&!onApple){
     vry+=(Math.random()<.5?-1:1)*(2+Math.random()*3);
-    vrz+=-ox*1.5+(Math.random()-.5)*1.2;vrx+=(Math.random()-.5)*2.5;
+    if(!flipZ)vrz+=-ox*1.5+(Math.random()-.5)*1.2;
+    if(!flipX)vrx+=(Math.random()-.5)*2.5;
   }
   taps++;stat();boing(combo);
   if(charge>0.25)tone('sawtooth',90,420,0.25,0.05*charge);
