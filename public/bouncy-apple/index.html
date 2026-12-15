@@ -8,8 +8,8 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly red and yellow apple standing on white plastic forks on a wooden floor. Tap the apple to make it hop, or tap above, below or beside it to backflip, front flip or side flip, and land it upright. Counts taps, flips and best height, with a share button, a link to DiceClue and a banner ad space below the play area.">
-<meta name="description" content="Bouncy Apple: tap the apple on fork legs to bounce it, flip it and stick the landing. A free one-tap 3D game that runs in your browser. No download.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly red and yellow apple standing on white plastic forks on a wooden floor. Tap the apple to make it hop, or tap above, below or beside it to backflip, front flip or side flip. Landing on the forks scores points by trick (more flips and streaks score more); landing on the apple side loses points. Shows score and best score, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="description" content="Bouncy Apple: tap the apple on fork legs to bounce it, flip it and stick the landing on the forks for points. Land on the apple and you lose points. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
 <!-- ===== URLs: if the game moves to another path, change these 5 lines ===== -->
@@ -54,6 +54,8 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 #sitenav a:hover,#sitenav a:focus-visible{opacity:1}
 #sitenav a[aria-current]{opacity:1;font-weight:700;border-bottom-color:#ffd23f}
 h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
+#score{font-weight:700;font-size:34px;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #8c1a12}
+#score small{font-size:15px;font-weight:500;opacity:.85}
 #stat{font-size:15px;margin-top:6px;opacity:.92}
 .btns{display:flex;gap:8px;flex:none}
 .rb{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff6e8;display:grid;place-items:center;cursor:pointer}
@@ -63,10 +65,12 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 #hint small{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.85}
 #combo{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(0);font-size:48px;font-weight:700;color:#ffd23f;text-shadow:0 4px 0 #b5361f;pointer-events:none;white-space:nowrap}
 #combo.pop{animation:pop .6s ease-out forwards}
+#pts{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%) scale(0);font-size:28px;font-weight:700;text-shadow:0 3px 0 rgba(60,20,0,.8);pointer-events:none;white-space:nowrap}
+#pts.pop{animation:pop .9s ease-out forwards}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}35%{transform:translate(-50%,-55%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
 #toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-8px);max-width:calc(100% - 32px);padding:10px 16px;border-radius:22px;background:rgba(20,8,0,.82);font-size:15px;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){#combo.pop{animation-duration:.01s}#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#combo.pop,#pts.pop{animation-duration:.01s}#toast{transition:none}}
 
 /* footer: links row, then the ad. Both sit below the play area, never on top of it. */
 #foot{flex:none;background:#2f1b0d;border-top:2px solid #6b4426;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
@@ -91,14 +95,15 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 <main id="stage" aria-label="Bouncy Apple game">
   <div id="vig"></div>
   <div id="hud">
-    <div><h1>Bouncy Apple</h1><div id="stat">Taps 0 · Flips 0 · Best 0 cm</div></div>
+    <div><h1>Bouncy Apple</h1><div id="score">0 <small>pts</small></div><div id="stat">Best 0 · Flips 0</div></div>
     <div class="btns">
       <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
     </div>
   </div>
-  <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip</small></div>
+  <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Land on the forks to score. Land on the apple and you lose points.</small></div>
   <div id="combo"></div>
+  <div id="pts"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </main>
 
@@ -238,7 +243,8 @@ const HC=2.45,PIV=2.0;
 const root=new THREE.Group();root.rotation.order='XZY';scene.add(root);
 const body=new THREE.Group();body.position.y=-PIV;root.add(body);
 const apple=new THREE.Group();body.add(apple);
-apple.add(new THREE.Mesh(appleGeo(),new THREE.MeshLambertMaterial({vertexColors:true})));
+const appleMat=new THREE.MeshLambertMaterial({vertexColors:true});
+apple.add(new THREE.Mesh(appleGeo(),appleMat));
 const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.06,0.42,5,1).translate(0,0.21,0),new THREE.MeshLambertMaterial({color:0x5a3a1c}));
 stem.position.set(0,0.55,0);stem.rotation.z=-0.22;apple.add(stem);
 const leafPivot=new THREE.Group();leafPivot.position.set(0,0.3,0);stem.add(leafPivot);
@@ -267,17 +273,28 @@ function placeForks(ay,sx,sy){
 }
 
 /* ---------- dust puffs ---------- */
-const dustGeo=new THREE.TetrahedronGeometry(0.09),dustMat=new THREE.MeshLambertMaterial({color:0xe6cc9e});
+const dustGeo=new THREE.TetrahedronGeometry(0.09),dustMat=new THREE.MeshLambertMaterial({color:0xe6cc9e}),juiceMat=new THREE.MeshLambertMaterial({color:0xd0171f});
 const pool=[];
 for(let i=0;i<40;i++){const m=new THREE.Mesh(dustGeo,dustMat);m.visible=false;scene.add(m);pool.push({m,life:0,max:1,v:new THREE.Vector3()})}
 function dust(imp){
   const k=Math.min(4,Math.floor(imp/4));if(!k)return;
   for(const f of forks)for(let j=0;j<k;j++){
     const p=pool.find(p=>p.life<=0);if(!p)return;
-    p.life=p.max=.45+Math.random()*.3;
+    p.life=p.max=.45+Math.random()*.3;p.m.material=dustMat;
     p.m.position.set(f.tip.x,0.06,f.tip.z);
     const a=Math.atan2(f.tip.z,f.tip.x)+(Math.random()-.5)*1.4,sp=1.2+Math.random()*2.4;
     p.v.set(Math.cos(a)*sp,1.4+Math.random()*2.4,Math.sin(a)*sp);p.m.visible=true;
+  }
+}
+/* apple-side landing: red and yellow bits fly out from under the apple */
+function splat(imp,x,z){
+  const k=8+Math.min(10,Math.floor(imp));
+  for(let j=0;j<k;j++){
+    const p=pool.find(p=>p.life<=0);if(!p)return;
+    p.life=p.max=.5+Math.random()*.35;p.m.material=Math.random()<.7?juiceMat:dustMat;
+    p.m.position.set(x+(Math.random()-.5)*.8,0.08,z+(Math.random()-.5)*.8);
+    const a=Math.random()*TAU,sp=1.5+Math.random()*3;
+    p.v.set(Math.cos(a)*sp,2+Math.random()*3,Math.sin(a)*sp);p.m.visible=true;
   }
 }
 function updDust(dt){
@@ -306,6 +323,7 @@ function tone(type,f0,f1,dur,vol){
 const cheer=()=>{tone('triangle',523,1046,0.18,0.12);setTimeout(()=>tone('triangle',784,1568,0.22,0.1),90)};
 const boing=c=>{const m=Math.pow(1.07,Math.min(c,14));tone('triangle',150*m,560*m,0.22,0.22);tone('sine',320*m,980*m,0.12,0.06)};
 const thud=imp=>tone('sine',130,45,0.16,Math.min(0.45,imp*0.03));
+const squish=()=>{tone('square',240,90,0.3,0.06);tone('sine',170,55,0.32,0.3)};
 $('snd').addEventListener('pointerdown',e=>{
   e.stopPropagation();muted=!muted;
   $('wave').style.display=muted?'none':'';$('xx').style.display=muted?'':'none';
@@ -314,39 +332,83 @@ $('snd').addEventListener('pointerdown',e=>{
 
 /* ---------- physics state ---------- */
 const G=-32,KC=170,DC=7,TAU=Math.PI*2;
+/* top flip speed (rad/s). A flip that would need more spin than this (too many flip taps
+   too fast, or too low) can't finish in time, and the apple can come down on its apple side. */
+const WMAX=15;
+const PENALTY=150;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
-let combo=0,peak=0,best=0,taps=0,flips=0,shake=0;
-const appleNdc=new THREE.Vector3(),appleTop=new THREE.Vector3();
+/* resting side: 0,0 = on the forks; ±PI on one axis = on the apple side, forks up */
+let restX=0,restZ=0;
+/* jump bookkeeping: angles at take-off, and whether this jump's landing was already scored */
+let x0=0,z0=0,jumpDone=true;
+let combo=0,peak=0,best=0,taps=0,flips=0,shake=0,score=0,streak=0,bestScore=0,bruiseT=0,bruisedOnce=false;
+const BEST_KEY='bouncy-apple:best-score';
+try{bestScore=+localStorage.getItem(BEST_KEY)||0}catch(e){}
+const appleNdc=new THREE.Vector3(),appleTop=new THREE.Vector3(),apC=new THREE.Vector3();
 let aSX=SW()/2,aSY=SH()/2,aSR=60;
+const wrap=a=>a-TAU*Math.round(a/TAU);
+const tilt=(a,b)=>Math.acos(clamp(Math.cos(a)*Math.cos(b),-1,1));
 
-function flipName(kx,kz){
-  const n=Math.abs(kx)+Math.abs(kz);
-  const kind=Math.abs(kx)>=Math.abs(kz)?(kx>0?'front flip':'backflip'):'side flip';
+function flipName(n,nx,nz,dX){
+  const kind=nx>=nz?(dX>0?'front flip':'backflip'):'side flip';
   const pre=['','','Double ','Triple ','Quadruple '][n]??n+'x ';
   const s=pre+kind+'!';return s[0].toUpperCase()+s.slice(1);
+}
+function addScore(p){
+  score=Math.max(0,score+p);
+  if(score>bestScore){bestScore=score;try{localStorage.setItem(BEST_KEY,String(bestScore))}catch(e){}}
+  stat();
+}
+/* clean landing on the forks: points by trick.
+   n flips in one jump = 100 x (1+2+..+n), plus the jump height in cm,
+   times a streak bonus (x1.25 per clean flip landing in a row, up to x3). A plain hop = +10. */
+function trick(nx,nz,dX){
+  const n=nx+nz,cm=Math.round(peak*4);
+  if(n>0){
+    flips+=n;streak++;
+    const mult=Math.min(3,1+0.25*(streak-1));
+    const pts=Math.round((100*n*(n+1)/2+cm)*mult);
+    addScore(pts);pop(flipName(n,nx,nz,dX),'#ffd23f');
+    ptsPop(`+${pts}`+(mult>1?`  ×${mult} streak`:''),'#ffd23f');cheer();
+  }else{addScore(10);ptsPop('+10','#fff6e8')}
+}
+function bruise(imp){
+  addScore(-PENALTY);streak=0;bruiseT=1;
+  pop('Bruised!','#ff7a6b');ptsPop(`−${PENALTY}`,'#ff7a6b');squish();
+  splat(imp,apC.x,apC.z);
+  if(!bruisedOnce){bruisedOnce=true;toast('Landed on the apple: −'+PENALTY+'. Tap to flip it back onto its forks.')}
 }
 function endJump(){
   const cm=Math.round(peak*4);
   if(cm>best)best=cm;
   combo=0;peak=0;stat();
 }
+function settle(imp,onApple){
+  rx=restX+wrap(rx-restX);rz=restZ+wrap(rz-restZ);rxT=restX;rzT=restZ;
+  recover=tilt(rx-restX,rz-restZ)>0.6;
+  if(recover)vy=Math.max(imp*(onApple?0.22:0.3),onApple?4.5:6.5);
+  else if(imp>9)vy=imp*0.3;
+  else{vy=0;air=false;recover=false;endJump()}
+}
 function land(v){
-  const imp=-v;py=0;
-  const kx=Math.round(rx/TAU),kz=Math.round(rz/TAU);
-  rx-=kx*TAU;rz-=kz*TAU;rxT=0;rzT=0;flipX=flipZ=false;
-  const clean=Math.abs(rx)<0.65&&Math.abs(rz)<0.65;
+  const imp=-v;py=0;flipX=flipZ=false;
   vc+=imp*0.5;
   if(!reduce)shake=Math.min(0.3,imp*0.016);
-  dust(imp);thud(imp);
-  if(kx||kz){
-    if(clean){flips+=Math.abs(kx)+Math.abs(kz);pop(flipName(kx,kz),'#ffd23f');cheer()}
-    else pop('Oops!','#ff9a76');
-  }else if(!clean)pop('Oops!','#ff9a76');
-  recover=!clean;
-  if(!clean){vy=Math.max(imp*0.3,6.5)}
-  else if(imp>9){vy=imp*0.3}
-  else{vy=0;air=false;endJump()}
+  const onApple=restX!==0||restZ!==0;
+  if(jumpDone){thud(imp*0.6);settle(imp,onApple);return}  /* settling bounce, already scored */
+  jumpDone=true;
+  const dX=rx-x0,dZ=rz-z0;
+  const nx=Math.floor((Math.abs(dX)+0.65)/TAU),nz=Math.floor((Math.abs(dZ)+0.65)/TAU);
+  const wx=wrap(rx),wz=wrap(rz),t=tilt(wx,wz);
+  if(t<0.65){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
+  else if(t<1.75){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
+  else{
+    if(Math.abs(wx)>=Math.abs(wz)){restX=wx>0?Math.PI:-Math.PI;restZ=0}
+    else{restZ=wz>0?Math.PI:-Math.PI;restX=0}
+    bruise(imp);
+  }
+  settle(imp,restX!==0||restZ!==0);
 }
 function spin(r,rT,v,f,dt){
   if(f){r+=v*dt;if((rT-r)*Math.sign(v)<=0){r=rT;v*=0.2;f=false}}
@@ -365,37 +427,50 @@ function step(dt){
   if(comp<-0.45){comp=-0.45;if(vc<0)vc=0}
   [rx,vrx,flipX]=spin(rx,rxT,vrx,flipX,dt);
   [rz,vrz,flipZ]=spin(rz,rzT,vrz,flipZ,dt);
-  if(!air){rx=clamp(rx,-0.12,0.12);rz=clamp(rz,-0.12,0.12)}
+  if(!air){rx=clamp(rx,restX-0.12,restX+0.12);rz=clamp(rz,restZ-0.12,restZ+0.12)}
   vry*=Math.exp(-(air?0.6:4)*dt);ry+=vry*dt;
 }
 
 /* ---------- input ---------- */
-const stat=()=>{$('stat').textContent=`Taps ${taps} · Flips ${flips} · Best ${best} cm`};
+const stat=()=>{$('score').innerHTML=`${score.toLocaleString('en-US')} <small>pts</small>`;$('stat').textContent=`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
+stat();
 let hinted=true;
 function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function ptsPop(text,color){const el=$('pts');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function setX(T){vrx=clamp((rxT-rx)/(T*0.78),-WMAX,WMAX);flipX=true;vry*=0.3}
+function setZ(T){vrz=clamp((rzT-rz)/(T*0.78),-WMAX,WMAX);flipZ=true;vry*=0.3}
+function kick(ox,oy){
+  const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
+  const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
+  if(!air){vy=flip||onApple?14:12.5;vc-=5;air=true}
+  else vy=Math.max(vy,0)*0.35+10.5;
+  if(fresh){combo=1;peak=Math.max(0,py);x0=rx;z0=rz;jumpDone=false}
+  else{combo++;pop(`x${combo}!`,'#ffd23f')}
+  recover=false;
+  const T=Math.max(0.25,(vy+Math.sqrt(vy*vy-2*G*Math.max(0,py)))/-G);
+  /* on the apple side: half a turn puts it back on its forks (a flip tap adds a full flip on top) */
+  if(restX){const d=(flip&&vert)?(oy<0?1:-1):(restX>0?-1:1);rxT=restX+d*Math.PI+((flip&&vert)?d*TAU:0);setX(T);restX=0}
+  else if(flip&&vert){
+    /* below the apple = front flip (top comes toward you), above = backflip */
+    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;setX(T);
+  }
+  if(restZ){const d=(flip&&!vert)?(ox>0?1:-1):(restZ>0?-1:1);rzT=restZ+d*Math.PI+((flip&&!vert)?d*TAU:0);setZ(T);restZ=0}
+  else if(flip&&!vert){
+    /* left or right of the apple = side flip away from the tap */
+    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;setZ(T);
+  }
+  if(!flip&&!onApple){
+    vry+=(Math.random()<.5?-1:1)*(2+Math.random()*3);
+    vrz+=-ox*1.5+(Math.random()-.5)*1.2;vrx+=(Math.random()-.5)*2.5;
+  }
+  taps++;stat();boing(combo);
+}
 function tap(e){
   if(e.cancelable)e.preventDefault();
   audioInit();
   /* where the tap lands, in apple radii from the apple's centre on screen (up = +) */
   const R=stage.getBoundingClientRect();
-  const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
-  const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8;
-  if(!air){vy=flip?14:12.5;vc-=5;combo=1;peak=0;air=true;recover=false}
-  else{vy=Math.max(vy,0)*0.35+10.5;combo++;pop(`x${combo}!`,'#ffd23f')}
-  const T=Math.max(0.25,(vy+Math.sqrt(vy*vy-2*G*Math.max(0,py)))/-G);
-  if(flip&&ay>=ax){
-    /* below the apple = front flip (top comes toward you), above = backflip */
-    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;
-    vrx=(rxT-rx)/(T*0.78);flipX=true;vry*=0.3;
-  }else if(flip){
-    /* left or right of the apple = side flip away from the tap */
-    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;
-    vrz=(rzT-rz)/(T*0.78);flipZ=true;vry*=0.3;
-  }else{
-    vry+=(Math.random()<.5?-1:1)*(2+Math.random()*3);
-    vrz+=-ox*1.5+(Math.random()-.5)*1.2;vrx+=(Math.random()-.5)*2.5;
-  }
-  taps++;stat();boing(combo);
+  kick((e.clientX-R.left-aSX)/aSR,-(e.clientY-R.top-aSY)/aSR);
   if(hinted){hinted=false;$('hint').style.opacity=0}
 }
 renderer.domElement.addEventListener('pointerdown',tap);
@@ -417,7 +492,14 @@ function pose(){
   root.updateMatrixWorld(true);
   let minY=Infinity;
   for(const f of forks){tipLocal.set(0,L,0);f.mesh.localToWorld(tipLocal);f.tip.copy(tipLocal);if(tipLocal.y<minY)minY=tipLocal.y}
-  if(minY<0){root.position.y-=minY;root.updateMatrixWorld(true);for(const f of forks)f.tip.y-=minY}
+  /* the apple body can touch the floor too (upside down or tipped over) */
+  apC.set(0,0,0);apple.localToWorld(apC);
+  const cu=root.matrixWorld.elements[5],au=Math.abs(cu);
+  const ext=au*(cu<0?0.8:0.85)*sy+(1-au)*1.05*sx;
+  if(apC.y-ext<minY)minY=apC.y-ext;
+  /* push out of the floor; near the ground also pull down so whatever is lowest touches it */
+  const corr=minY<0?-minY:-Math.max(0,minY-Math.max(0,py))*clamp(1-py/1.2,0,1);
+  if(corr){root.position.y+=corr;root.updateMatrixWorld(true);for(const f of forks)f.tip.y+=corr;apC.y+=corr}
   for(const f of forks){
     f.sh.position.x=f.tip.x;f.sh.position.z=f.tip.z;
     f.sh.scale.setScalar(0.55);
@@ -460,6 +542,7 @@ function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
   for(let i=0;i<n;i++)step(h);
+  if(bruiseT>0){bruiseT=Math.max(0,bruiseT-dt*0.7);const b=bruiseT;appleMat.color.setRGB(1-0.35*b,1-0.55*b,1-0.6*b)}
   pose();updDust(dt);camUpdate(dt);
   renderer.render(scene,camera);
 }
@@ -471,7 +554,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 $('share').addEventListener('pointerdown',e=>e.stopPropagation());
 $('share').addEventListener('click',async()=>{
   const url=document.querySelector('link[rel=canonical]').href;
-  const text=flips?`I landed ${flips} flip${flips>1?'s':''} in Bouncy Apple. Can you beat me?`:'Tap the apple, land the flip. Bouncy Apple:';
+  const text=bestScore?`I scored ${bestScore.toLocaleString('en-US')} points in Bouncy Apple. Can you beat me?`:'Tap the apple, land the flip. Bouncy Apple:';
   if(navigator.share){
     try{await navigator.share({title:'Bouncy Apple',text,url});return}
     catch(e){if(e&&e.name==='AbortError')return}
