@@ -334,10 +334,11 @@ $('snd').addEventListener('pointerdown',e=>{
 const G=-32,KC=170,DC=7,TAU=Math.PI*2;
 /* flips are free spin: a flip tap sets the apple turning and it keeps turning at that speed
    until it touches down. Nothing snaps it upright: it lands the way it is facing.
-   The first flip tap of a jump spins it exactly one turn before touchdown. Each later flip tap
+   The first flip tap of a jump spins it at a steady speed, a whole number of turns before
+   touchdown (one on a plain jump, two on a full squash). Each later flip tap
    adds a fixed amount of spin (same way = faster, opposite = slower), so an extra flip lands
    clean only when it is tapped at the right moment. */
-const FLIP_W=12,SPIN_MAX=30,SPIN_DRAG=0;
+const FLIP_W=12,BASE_W=9,SPIN_MAX=30,SPIN_DRAG=0;
 const PENALTY=150;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
@@ -453,7 +454,11 @@ function setZ(){vrz=aimW(rzT-rz);flipZ=vrz!==0?1:false;vry*=0.3}
    one turn before touchdown, later ones add a fixed kick (same way = faster, opposite = slower).
    Nothing stops the spin: it lands the way it is facing. */
 function addSpin(v,f,d,first){
-  const nv=first&&f!==2?d*TAU/airTime():v+d*FLIP_W;
+  let nv;
+  if(first&&f!==2){
+    /* spin at about BASE_W, rounded so it comes down on the forks: a higher jump makes more turns */
+    const T=airTime(),n=Math.max(1,Math.round(BASE_W*T/TAU));nv=d*n*TAU/T;
+  }else nv=v+d*FLIP_W;
   return clamp(nv,-SPIN_MAX,SPIN_MAX);
 }
 function kick(ox,oy,charge=0){
