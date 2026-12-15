@@ -570,7 +570,8 @@ function pose(){
   bigShadow.material.opacity=0.42/(1+lift*0.35);
 }
 let dist=12;
-const camY=1.6,CAM_TILT=0.45,CAM_AIM=2.6,TOP_NDC=1/3;
+let camY=PIV;
+const CAM_TILT=0.45,CAM_AIM=0.2,CAM_FOLLOW=6,TOP_NDC=1/3;
 function resize(){
   const w=SW(),h=SH();renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=camera.aspect<1?50:38;
@@ -581,12 +582,14 @@ function resize(){
 }
 addEventListener('resize',resize);
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-/* a flatter view, aimed above the apple so it sits in the lower part of the screen.
-   The camera stays put on small hops and only rises when the apple's top would pass
-   2/3 of the screen height, so there is always room above it to tap for a backflip. */
+/* a flatter view that follows the apple up and down smoothly, keeping it a little below
+   the middle of the screen with its forks in view. If a fast rise outruns the follow, the
+   camera is pushed up so the apple's top never passes 2/3 of the screen height, leaving
+   room above it to tap for a backflip. */
 const camDir=new THREE.Vector3(0,CAM_TILT,1).normalize();
 function placeCam(y){camera.position.set(0,y,0).addScaledVector(camDir,dist);camera.lookAt(0,y,0);camera.updateMatrixWorld()}
 function camUpdate(dt){
+  camY+=(root.position.y-camY)*Math.min(1,dt*CAM_FOLLOW);
   let y=camY+CAM_AIM;placeCam(y);
   apple.updateWorldMatrix(true,false);
   for(let i=0;i<4;i++){
