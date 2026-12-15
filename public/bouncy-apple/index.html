@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* diceclue.com/bouncy-apple -> /bouncy-apple/ so relative links (privacy.html, icons) resolve inside this folder */
+try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!/\/$|\.[a-z0-9]+$/i.test(p))history.replaceState(null,'',p+'/'+location.search+location.hash)}catch(e){}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bouncy Apple</title>
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly red and yellow apple standing on white plastic forks on a wooden floor. Tap the apple to make it hop, or tap above, below or beside it to backflip, front flip or side flip, and land it upright. Counts taps, flips and best height, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="description" content="Bouncy Apple: tap the apple on fork legs to bounce it, flip it and stick the landing. A free one-tap 3D game that runs in your browser. No download.">
+<meta name="theme-color" content="#4a2c17">
+
+<!-- ===== URLs: if the game moves to another path, change these 5 lines ===== -->
+<link rel="canonical" href="https://diceclue.com/bouncy-apple/">
+<meta property="og:url" content="https://diceclue.com/bouncy-apple/">
+<meta property="og:image" content="https://diceclue.com/bouncy-apple/og-image.png">
+<meta name="twitter:image" content="https://diceclue.com/bouncy-apple/og-image.png">
+<meta name="twitter:url" content="https://diceclue.com/bouncy-apple/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DiceClue">
+<meta property="og:title" content="Bouncy Apple: tap, flip, land it">
+<meta property="og:description" content="Tap the apple on fork legs to bounce it. Tap above, below or beside it to flip. How many flips can you land?">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A low-poly apple standing on white plastic forks on a wooden floor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bouncy Apple: tap, flip, land it">
+<meta name="twitter:description" content="Tap the apple on fork legs to bounce it. How many flips can you land?">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- ===== ADSENSE SCRIPT =====
+     After AdSense approves diceclue.com, paste the one-line code AdSense gives you
+     (it starts with <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-...)
+     right below this comment. Put the same line on the DiceClue main page too. -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#4a2c17;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;font:500 16px/1.2 Fredoka,system-ui,sans-serif;color:#fff6e8;-webkit-tap-highlight-color:transparent}
+#stage{position:relative;flex:1 1 auto;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(30,12,2,.55) 100%)}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));pointer-events:none}
+h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
+#stat{font-size:15px;margin-top:6px;opacity:.92}
+.btns{display:flex;gap:8px;flex:none}
+.rb{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff6e8;display:grid;place-items:center;cursor:pointer}
+.rb:focus-visible{outline:3px solid #ffd23f}
+.rb svg{width:22px;height:22px}
+#hint{position:absolute;left:0;right:0;bottom:28px;padding:0 16px;text-align:center;font-size:22px;font-weight:700;pointer-events:none;transition:opacity .6s;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+#hint small{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.85}
+#combo{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(0);font-size:48px;font-weight:700;color:#ffd23f;text-shadow:0 4px 0 #b5361f;pointer-events:none;white-space:nowrap}
+#combo.pop{animation:pop .6s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}35%{transform:translate(-50%,-55%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+#toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-8px);max-width:calc(100% - 32px);padding:10px 16px;border-radius:22px;background:rgba(20,8,0,.82);font-size:15px;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#combo.pop{animation-duration:.01s}#toast{transition:none}}
+
+/* footer: links row, then the ad. Both sit below the play area, never on top of it. */
+#foot{flex:none;background:#2f1b0d;border-top:2px solid #6b4426;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+#foot nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:6px 0 4px}
+#foot a{color:#fff6e8;font-size:14px;text-decoration:none;padding:6px 2px;opacity:.9}
+#foot a:hover,#foot a:focus-visible{text-decoration:underline;opacity:1}
+#foot a.main{color:#ffd23f;font-weight:700}
+.ad{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ad-label{font-size:13px;opacity:.55}
+/* one ad unit, sized per screen width (AdSense allows fixed sizes set by CSS) */
+.ad-unit{display:inline-block;width:320px;height:50px}
+@media(min-width:760px){.ad-unit{width:728px;height:90px}}
+@media(max-height:520px){.ad-unit{width:320px;height:50px}}
+.ad-ph{display:grid;place-items:center;border:1px dashed rgba(255,246,232,.35);border-radius:4px;font-size:13px;opacity:.6}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Bouncy Apple game">
+  <div id="vig"></div>
+  <div id="hud">
+    <div><h1>Bouncy Apple</h1><div id="stat">Taps 0 · Flips 0 · Best 0 cm</div></div>
+    <div class="btns">
+      <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
+    </div>
+  </div>
+  <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip</small></div>
+  <div id="combo"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<footer id="foot">
+  <nav>
+    <a class="main" href="https://diceclue.com/">Play DiceClue, the daily word-dice puzzle</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <aside class="ad" aria-label="Advertisement">
+    <span class="ad-label">Advertisement</span>
+    <!-- ===== AD SLOT: bottom banner =====
+         After AdSense approval:
+         1. In AdSense, make a Display ad unit with a FIXED size and copy its data-ad-slot number.
+         2. Replace the <div class="ad-unit ad-ph"> line below with these 2 lines
+            (put your own ca-pub-... and slot numbers in):
+         <ins class="adsbygoogle ad-unit" data-ad-client="ca-pub-0000000000000000" data-ad-slot="0000000000"></ins>
+         <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+         The CSS above (.ad-unit) already sizes it 320x50 on phones and 728x90 on wide screens. -->
+    <div class="ad-unit ad-ph">Ad space</div>
+  </aside>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const h3=(x,y,z)=>{const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- renderer, scene, light ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const stage=$('stage');stage.prepend(renderer.domElement);
+const SW=()=>stage.clientWidth||innerWidth,SH=()=>stage.clientHeight||innerHeight;
+const scene=new THREE.Scene();
+const BG=0x4a2c17;
+scene.background=new THREE.Color(BG);
+scene.fog=new THREE.Fog(BG,20,40);
+const camera=new THREE.PerspectiveCamera(38,1,0.1,120);
+scene.add(new THREE.HemisphereLight(0xfff1dc,0x6b4426,0.72));
+const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(-4,9,6);scene.add(sun);
+
+/* ---------- wood floor (canvas texture) ---------- */
+function woodTex(){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  const r=mulberry(9),rows=8,h=512/rows;
+  for(let i=0;i<rows;i++){
+    let x=-r()*300;
+    while(x<512){
+      const w=170+r()*260;
+      g.fillStyle=`hsl(${24+r()*8},${50+r()*12}%,${30+r()*12}%)`;g.fillRect(x,i*h,w,h);
+      for(let k=0;k<7;k++){g.globalAlpha=.08+r()*.08;g.fillStyle=r()<.5?'#2a1405':'#f6c890';g.fillRect(x,i*h+r()*h,w,1+r()*2)}
+      g.globalAlpha=1;g.fillStyle='rgba(25,10,0,.6)';g.fillRect(x,i*h,2,h);
+      x+=w;
+    }
+    g.fillStyle='rgba(25,10,0,.65)';g.fillRect(0,i*h,512,2);
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);t.anisotropy=4;return t;
+}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshLambertMaterial({map:woodTex()}));
+floor.rotation.set(-Math.PI/2,0,0.5);scene.add(floor);
+
+/* ---------- soft blob shadow texture ---------- */
+function blobTex(){
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.5,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
+}
+const btex=blobTex();
+const shadowGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const mkShadow=(o,y)=>{const m=new THREE.Mesh(shadowGeo,new THREE.MeshBasicMaterial({map:btex,transparent:true,opacity:o,depthWrite:false}));m.position.y=y;scene.add(m);return m};
+const bigShadow=mkShadow(.42,.01);
+
+/* ---------- low-poly apple ---------- */
+function appleGeo(){
+  const g=new THREE.IcosahedronGeometry(1,2);
+  const p=g.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i);
+    let x=v.x,y=v.y,z=v.z;const rho=Math.hypot(x,z);
+    const k=1+0.1*y-0.06*y*y;x*=k;z*=k;y*=0.9;
+    if(y>0)y-=0.3*Math.pow(Math.max(0,1-rho/0.55),1.5);
+    else y+=0.14*Math.pow(Math.max(0,1-rho/0.45),1.5);
+    const j=1+(h3(Math.round(v.x*1e3),Math.round(v.y*1e3),Math.round(v.z*1e3))-.5)*0.08;
+    p.setXYZ(i,x*j,y*j,z*j);
+  }
+  const col=new Float32Array(p.count*3);
+  const yel=new THREE.Color(0xf6b93b),red=new THREE.Color(0xd0171f),dark=new THREE.Color(0x8a0c18),c=new THREE.Color();
+  const r=mulberry(3);
+  for(let f=0;f<p.count;f+=3){
+    let cx=0,cy=0,cz=0;
+    for(let q=0;q<3;q++){cx+=p.getX(f+q);cy+=p.getY(f+q);cz+=p.getZ(f+q)}
+    cx/=3;cy/=3;cz/=3;
+    const ang=Math.atan2(cz,cx);
+    let s=0.78-0.42*(cx*0.65+cz*0.45)+0.3*cy+0.2*Math.sin(ang*9+cy*5)+(r()-.5)*0.18;
+    s=clamp(s,0,1);
+    c.copy(yel).lerp(red,Math.min(1,s*1.25));
+    if(s>0.85)c.lerp(dark,(s-0.85)*2.4);
+    c.multiplyScalar(0.92+r()*0.16);
+    for(let q=0;q<3;q++)col.set([c.r,c.g,c.b],(f+q)*3);
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/* ---------- plastic fork (one extruded outline, 4 tines) ---------- */
+const L=3.6;
+function forkGeo(){
+  const W=1.6,w=0.05*W,gp=0.045*W,x0=-(4*w+3*gp)/2,tine=0.42;
+  const s=new THREE.Shape();
+  s.moveTo(x0,0);
+  for(let i=0;i<4;i++){
+    const a=x0+i*(w+gp);
+    if(i>0)s.lineTo(a,0);
+    s.lineTo(a+w,0);
+    if(i<3){s.lineTo(a+w,tine);s.lineTo(a+w+gp,tine)}
+  }
+  const hx=-x0;
+  [[hx,0.62],[0.07*W,1.02],[0.065*W,1.35],[0.12*W,2.4],[0.13*W,3.42],[0.085*W,L],[-0.085*W,L],[-0.13*W,3.42],[-0.12*W,2.4],[-0.065*W,1.35],[-0.07*W,1.02],[x0,0.62]].forEach(([a,b])=>s.lineTo(a,b));
+  s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:0.045,bevelEnabled:false,curveSegments:1});
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i),t=clamp(1-y/1.3,0,1);
+    p.setZ(i,p.getZ(i)-0.0225+0.09*t*t);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/* ---------- rig: root(pivot) > body > apple + forks ---------- */
+const HC=2.45,PIV=2.0;
+const root=new THREE.Group();root.rotation.order='XZY';scene.add(root);
+const body=new THREE.Group();body.position.y=-PIV;root.add(body);
+const apple=new THREE.Group();body.add(apple);
+apple.add(new THREE.Mesh(appleGeo(),new THREE.MeshLambertMaterial({vertexColors:true})));
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.06,0.42,5,1).translate(0,0.21,0),new THREE.MeshLambertMaterial({color:0x5a3a1c}));
+stem.position.set(0,0.55,0);stem.rotation.z=-0.22;apple.add(stem);
+const leafPivot=new THREE.Group();leafPivot.position.set(0,0.3,0);stem.add(leafPivot);
+const leafGeo=new THREE.BufferGeometry();
+leafGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-0.15,0.07,0.24,0,0.02,0.5, 0,0,0,0,0.02,0.5,0.15,0.07,0.24],3));
+leafGeo.computeVertexNormals();
+const leaf=new THREE.Mesh(leafGeo,new THREE.MeshLambertMaterial({color:0x62b03c,side:THREE.DoubleSide}));
+leaf.rotation.set(0.35,0.9,0);leafPivot.add(leaf);
+
+const fGeo=forkGeo(),fMat=new THREE.MeshLambertMaterial({color:0xf4f6f8,emissive:0x2a2a2e});
+const rf=mulberry(5),N=5,forks=[];
+for(let i=0;i<N;i++){
+  const a=i/N*Math.PI*2+0.32+(rf()-.5)*0.25;
+  const mesh=new THREE.Mesh(fGeo,fMat);body.add(mesh);
+  forks.push({mesh,ux:Math.cos(a),uz:Math.sin(a),r0:0.62,yo:0.1+rf()*0.08,tip:new THREE.Vector3(),sh:mkShadow(.5,.015)});
+}
+const dV=new THREE.Vector3(),tV=new THREE.Vector3(),nV=new THREE.Vector3(),M=new THREE.Matrix4();
+function placeForks(ay,sx,sy){
+  for(const f of forks){
+    const py=ay-f.yo*sy;
+    const s=clamp(py/L,0.12,0.97),c=Math.sqrt(1-s*s);
+    dV.set(f.ux*c,-s,f.uz*c);tV.set(-f.uz,0,f.ux);nV.crossVectors(tV,dV);
+    M.makeBasis(tV,dV,nV);f.mesh.quaternion.setFromRotationMatrix(M);
+    f.mesh.position.set(f.ux*f.r0*sx,py,f.uz*f.r0*sx);
+  }
+}
+
+/* ---------- dust puffs ---------- */
+const dustGeo=new THREE.TetrahedronGeometry(0.09),dustMat=new THREE.MeshLambertMaterial({color:0xe6cc9e});
+const pool=[];
+for(let i=0;i<40;i++){const m=new THREE.Mesh(dustGeo,dustMat);m.visible=false;scene.add(m);pool.push({m,life:0,max:1,v:new THREE.Vector3()})}
+function dust(imp){
+  const k=Math.min(4,Math.floor(imp/4));if(!k)return;
+  for(const f of forks)for(let j=0;j<k;j++){
+    const p=pool.find(p=>p.life<=0);if(!p)return;
+    p.life=p.max=.45+Math.random()*.3;
+    p.m.position.set(f.tip.x,0.06,f.tip.z);
+    const a=Math.atan2(f.tip.z,f.tip.x)+(Math.random()-.5)*1.4,sp=1.2+Math.random()*2.4;
+    p.v.set(Math.cos(a)*sp,1.4+Math.random()*2.4,Math.sin(a)*sp);p.m.visible=true;
+  }
+}
+function updDust(dt){
+  for(const p of pool){
+    if(p.life<=0)continue;
+    p.life-=dt;if(p.life<=0){p.m.visible=false;continue}
+    p.v.y-=12*dt;p.m.position.addScaledVector(p.v,dt);
+    if(p.m.position.y<0.04){p.m.position.y=0.04;p.v.multiplyScalar(0.5)}
+    p.m.scale.setScalar(Math.max(0.01,p.life/p.max));p.m.rotation.x+=dt*6;p.m.rotation.y+=dt*4;
+  }
+}
+
+/* ---------- sound (synth, no files) ---------- */
+let ac=null,muted=false;
+function audioInit(){
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+}
+function tone(type,f0,f1,dur,vol){
+  if(!ac||muted)return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.03);
+}
+const cheer=()=>{tone('triangle',523,1046,0.18,0.12);setTimeout(()=>tone('triangle',784,1568,0.22,0.1),90)};
+const boing=c=>{const m=Math.pow(1.07,Math.min(c,14));tone('triangle',150*m,560*m,0.22,0.22);tone('sine',320*m,980*m,0.12,0.06)};
+const thud=imp=>tone('sine',130,45,0.16,Math.min(0.45,imp*0.03));
+$('snd').addEventListener('pointerdown',e=>{
+  e.stopPropagation();muted=!muted;
+  $('wave').style.display=muted?'none':'';$('xx').style.display=muted?'':'none';
+  $('snd').setAttribute('aria-label',muted?'Sound off':'Sound on');
+});
+
+/* ---------- physics state ---------- */
+const G=-32,KC=170,DC=7,TAU=Math.PI*2;
+let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
+let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
+let combo=0,peak=0,best=0,taps=0,flips=0,shake=0;
+const appleNdc=new THREE.Vector3(),appleTop=new THREE.Vector3();
+let aSX=SW()/2,aSY=SH()/2,aSR=60;
+
+function flipName(kx,kz){
+  const n=Math.abs(kx)+Math.abs(kz);
+  const kind=Math.abs(kx)>=Math.abs(kz)?(kx>0?'front flip':'backflip'):'side flip';
+  const pre=['','','Double ','Triple ','Quadruple '][n]??n+'x ';
+  const s=pre+kind+'!';return s[0].toUpperCase()+s.slice(1);
+}
+function endJump(){
+  const cm=Math.round(peak*4);
+  if(cm>best)best=cm;
+  combo=0;peak=0;stat();
+}
+function land(v){
+  const imp=-v;py=0;
+  const kx=Math.round(rx/TAU),kz=Math.round(rz/TAU);
+  rx-=kx*TAU;rz-=kz*TAU;rxT=0;rzT=0;flipX=flipZ=false;
+  const clean=Math.abs(rx)<0.65&&Math.abs(rz)<0.65;
+  vc+=imp*0.5;
+  if(!reduce)shake=Math.min(0.3,imp*0.016);
+  dust(imp);thud(imp);
+  if(kx||kz){
+    if(clean){flips+=Math.abs(kx)+Math.abs(kz);pop(flipName(kx,kz),'#ffd23f');cheer()}
+    else pop('Oops!','#ff9a76');
+  }else if(!clean)pop('Oops!','#ff9a76');
+  recover=!clean;
+  if(!clean){vy=Math.max(imp*0.3,6.5)}
+  else if(imp>9){vy=imp*0.3}
+  else{vy=0;air=false;endJump()}
+}
+function spin(r,rT,v,f,dt){
+  if(f){r+=v*dt;if((rT-r)*Math.sign(v)<=0){r=rT;v*=0.2;f=false}}
+  else{const k=air?(recover?70:10):110,d=air?(recover?9:1.2):9;v+=(-k*(r-rT)-d*v)*dt;r+=v*dt}
+  return[r,v,f];
+}
+function step(dt){
+  if(air){
+    vy+=G*dt;py+=vy*dt;
+    if(py>peak)peak=py;
+    if(py<=0&&vy<0)land(vy);
+  }
+  const target=air?-0.25:0;
+  vc+=(-KC*(comp-target)-DC*vc)*dt;comp+=vc*dt;
+  if(comp>1.35){comp=1.35;if(vc>0)vc*=-0.3}
+  if(comp<-0.45){comp=-0.45;if(vc<0)vc=0}
+  [rx,vrx,flipX]=spin(rx,rxT,vrx,flipX,dt);
+  [rz,vrz,flipZ]=spin(rz,rzT,vrz,flipZ,dt);
+  if(!air){rx=clamp(rx,-0.12,0.12);rz=clamp(rz,-0.12,0.12)}
+  vry*=Math.exp(-(air?0.6:4)*dt);ry+=vry*dt;
+}
+
+/* ---------- input ---------- */
+const stat=()=>{$('stat').textContent=`Taps ${taps} · Flips ${flips} · Best ${best} cm`};
+let hinted=true;
+function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function tap(e){
+  if(e.cancelable)e.preventDefault();
+  audioInit();
+  /* where the tap lands, in apple radii from the apple's centre on screen (up = +) */
+  const R=stage.getBoundingClientRect();
+  const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
+  const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8;
+  if(!air){vy=flip?14:12.5;vc-=5;combo=1;peak=0;air=true;recover=false}
+  else{vy=Math.max(vy,0)*0.35+10.5;combo++;pop(`x${combo}!`,'#ffd23f')}
+  const T=Math.max(0.25,(vy+Math.sqrt(vy*vy-2*G*Math.max(0,py)))/-G);
+  if(flip&&ay>=ax){
+    /* below the apple = front flip (top comes toward you), above = backflip */
+    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;
+    vrx=(rxT-rx)/(T*0.78);flipX=true;vry*=0.3;
+  }else if(flip){
+    /* left or right of the apple = side flip away from the tap */
+    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;
+    vrz=(rzT-rz)/(T*0.78);flipZ=true;vry*=0.3;
+  }else{
+    vry+=(Math.random()<.5?-1:1)*(2+Math.random()*3);
+    vrz+=-ox*1.5+(Math.random()-.5)*1.2;vrx+=(Math.random()-.5)*2.5;
+  }
+  taps++;stat();boing(combo);
+  if(hinted){hinted=false;$('hint').style.opacity=0}
+}
+renderer.domElement.addEventListener('pointerdown',tap);
+/* only the play area swallows touches, so footer links and ads stay clickable */
+stage.addEventListener('touchstart',e=>{if(!e.target.closest('button')&&e.cancelable)e.preventDefault()},{passive:false});
+stage.addEventListener('dblclick',e=>e.preventDefault());
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- pose + camera ---------- */
+const tipLocal=new THREE.Vector3();
+function pose(){
+  let sy=1-0.17*comp+(air?Math.min(0.14,Math.abs(vy)*0.01):0);
+  sy=clamp(sy,0.72,1.22);const sx=1/Math.sqrt(sy);
+  const ay=HC-comp;
+  apple.position.y=ay;apple.scale.set(sx,sy,sx);
+  placeForks(ay,sx,sy);
+  leafPivot.rotation.x=clamp(vc*0.06,-0.6,0.6);
+  root.position.y=py+PIV;root.rotation.set(rx,ry,rz);
+  root.updateMatrixWorld(true);
+  let minY=Infinity;
+  for(const f of forks){tipLocal.set(0,L,0);f.mesh.localToWorld(tipLocal);f.tip.copy(tipLocal);if(tipLocal.y<minY)minY=tipLocal.y}
+  if(minY<0){root.position.y-=minY;root.updateMatrixWorld(true);for(const f of forks)f.tip.y-=minY}
+  for(const f of forks){
+    f.sh.position.x=f.tip.x;f.sh.position.z=f.tip.z;
+    f.sh.scale.setScalar(0.55);
+    f.sh.material.opacity=0.5*clamp(1-f.tip.y*1.2,0,1);
+  }
+  const lift=root.position.y-PIV;
+  bigShadow.scale.setScalar(7.6*(1+lift*0.05));
+  bigShadow.material.opacity=0.42/(1+lift*0.35);
+}
+let dist=12,camY=1.6;
+function resize(){
+  const w=SW(),h=SH();renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.fov=camera.aspect<1?50:38;
+  const vf=THREE.MathUtils.degToRad(camera.fov),hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+  dist=Math.max(11,4.4/Math.tan(hf/2));
+  scene.fog.near=dist+4;scene.fog.far=dist+30;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+const camDir=new THREE.Vector3(0,0.75,1).normalize();
+function camUpdate(dt){
+  const want=1.6+Math.max(0,py-1.5)*0.75;
+  camY+=(want-camY)*Math.min(1,dt*5);
+  camera.position.set(0,camY,0).addScaledVector(camDir,dist);
+  if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2)}
+  camera.lookAt(0,camY,0);
+  camera.updateMatrixWorld();
+  appleNdc.set(0,0,0);apple.localToWorld(appleNdc);appleTop.copy(appleNdc);appleTop.y+=1;
+  appleNdc.project(camera);appleTop.project(camera);
+  const sw=SW(),sh=SH();
+  aSX=(appleNdc.x+1)/2*sw;aSY=(1-appleNdc.y)/2*sh;
+  aSR=Math.max(24,Math.abs(appleTop.y-appleNdc.y)/2*sh);
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
+  const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
+  for(let i=0;i<n;i++)step(h);
+  pose();updDust(dt);camUpdate(dt);
+  renderer.render(scene,camera);
+}
+pose();camUpdate(1);requestAnimationFrame(frame);
+
+/* ---------- share (Web Share API, copy-link fallback) ---------- */
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+$('share').addEventListener('pointerdown',e=>e.stopPropagation());
+$('share').addEventListener('click',async()=>{
+  const url=document.querySelector('link[rel=canonical]').href;
+  const text=flips?`I landed ${flips} flip${flips>1?'s':''} in Bouncy Apple. Can you beat me?`:'Tap the apple, land the flip. Bouncy Apple:';
+  if(navigator.share){
+    try{await navigator.share({title:'Bouncy Apple',text,url});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied!')}
+  catch(e){toast(url)}
+});
+}
+</script>
+</body>
+</html>
