@@ -54,23 +54,27 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 #sitenav a:hover,#sitenav a:focus-visible{opacity:1}
 #sitenav a[aria-current]{opacity:1;font-weight:700;border-bottom-color:#ffd23f}
 h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
-#score{font-weight:700;font-size:34px;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #8c1a12}
-#score small{font-size:15px;font-weight:500;opacity:.85}
-#stat{font-size:15px;margin-top:6px;opacity:.92}
+/* running score: big, upper middle of the play area, above where the apple flies */
+#score{position:absolute;left:50%;top:max(84px,13%);transform:translateX(-50%);font-weight:700;font-size:clamp(44px,12vw,72px);line-height:1;font-variant-numeric:tabular-nums;text-align:center;text-shadow:0 4px 0 #8c1a12;pointer-events:none;white-space:nowrap}
+#score small{display:block;font-size:15px;font-weight:500;opacity:.8;margin-top:2px;text-shadow:none}
+#score.up{animation:bump .35s ease-out}
+#score.down{animation:bump .35s ease-out;color:#ff9a8c}
+@keyframes bump{0%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}
+#stat{font-size:15px;margin-top:8px;opacity:.92}
 .btns{display:flex;gap:8px;flex:none}
 .rb{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff6e8;display:grid;place-items:center;cursor:pointer}
 .rb:focus-visible{outline:3px solid #ffd23f}
 .rb svg{width:22px;height:22px}
 #hint{position:absolute;left:0;right:0;bottom:28px;padding:0 16px;text-align:center;font-size:22px;font-weight:700;pointer-events:none;transition:opacity .6s;text-shadow:0 2px 8px rgba(0,0,0,.45)}
 #hint small{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.85}
-#combo{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(0);font-size:48px;font-weight:700;color:#ffd23f;text-shadow:0 4px 0 #b5361f;pointer-events:none;white-space:nowrap}
+#combo{position:absolute;left:50%;top:calc(max(84px,13%) + 120px);transform:translate(-50%,-50%) scale(0);font-size:48px;font-weight:700;color:#ffd23f;text-shadow:0 4px 0 #b5361f;pointer-events:none;white-space:nowrap}
 #combo.pop{animation:pop .6s ease-out forwards}
-#pts{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%) scale(0);font-size:28px;font-weight:700;text-shadow:0 3px 0 rgba(60,20,0,.8);pointer-events:none;white-space:nowrap}
+#pts{position:absolute;left:50%;top:calc(max(84px,13%) + 74px);transform:translate(-50%,-50%) scale(0);font-size:28px;font-weight:700;text-shadow:0 3px 0 rgba(60,20,0,.8);pointer-events:none;white-space:nowrap}
 #pts.pop{animation:pop .9s ease-out forwards}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}35%{transform:translate(-50%,-55%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
 #toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-8px);max-width:calc(100% - 32px);padding:10px 16px;border-radius:22px;background:rgba(20,8,0,.82);font-size:15px;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){#combo.pop,#pts.pop{animation-duration:.01s}#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#combo.pop,#pts.pop,#score.up,#score.down{animation-duration:.01s}#toast{transition:none}}
 
 /* footer: links row, then the ad. Both sit below the play area, never on top of it. */
 #foot{flex:none;background:#2f1b0d;border-top:2px solid #6b4426;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
@@ -95,13 +99,14 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 <main id="stage" aria-label="Bouncy Apple game">
   <div id="vig"></div>
   <div id="hud">
-    <div><h1>Bouncy Apple</h1><div id="score">0 <small>pts</small></div><div id="stat">Best 0 · Flips 0</div></div>
+    <div><h1>Bouncy Apple</h1><div id="stat">Best 0 · Flips 0</div></div>
     <div class="btns">
       <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
     </div>
   </div>
   <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the apple</small></div>
+  <div id="score" aria-label="Score">0<small>pts</small></div>
   <div id="combo"></div>
   <div id="pts"></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -341,6 +346,8 @@ const G=-32,KC=170,DC=7,TAU=Math.PI*2;
 const SPIN_STEP=3.5,BASE_W=6,SPIN_MAX=22,SPIN_DRAG=0,CHAIN_GAP=0.4;
 let clock=0,lastFlipT=-9,lastFlipD=0,chain=0;
 const PENALTY=150;
+/* landing: under 60° from upright = clean, 60-90° = Oops (no points), over 90° = on the apple */
+const CLEAN=Math.PI/3;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
 /* resting side: 0,0 = on the forks; ±PI on one axis = on the apple side, forks up */
@@ -361,7 +368,7 @@ function flipName(n,nx,nz,dX){
   const s=pre+kind+'!';return s[0].toUpperCase()+s.slice(1);
 }
 function addScore(p){
-  score=Math.max(0,score+p);
+  const was=score;score=Math.max(0,score+p);if(score!==was)bumpScore(score>was);
   if(score>bestScore){bestScore=score;try{localStorage.setItem(BEST_KEY,String(bestScore))}catch(e){}}
   stat();
 }
@@ -404,9 +411,9 @@ function land(v){
   if(jumpDone){thud(imp*0.6);settle(imp,onApple);return}  /* settling bounce, already scored */
   jumpDone=true;
   const dX=rx-x0,dZ=rz-z0;
-  const nx=Math.floor((Math.abs(dX)+0.8)/TAU),nz=Math.floor((Math.abs(dZ)+0.8)/TAU);
+  const nx=Math.floor((Math.abs(dX)+CLEAN)/TAU),nz=Math.floor((Math.abs(dZ)+CLEAN)/TAU);
   const wx=wrap(rx),wz=wrap(rz),t=tilt(wx,wz);
-  if(t<0.8){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
+  if(t<CLEAN){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
   else if(t<Math.PI/2){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
   else{
     if(Math.abs(wx)>=Math.abs(wz)){restX=wx>0?Math.PI:-Math.PI;restZ=0}
@@ -441,7 +448,17 @@ function step(dt){
 }
 
 /* ---------- input ---------- */
-const stat=()=>{$('score').innerHTML=`${score.toLocaleString('en-US')} <small>pts</small>`;$('stat').textContent=`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
+/* the big score counts up (or down) to the real score so you can watch it build */
+let shownScore=0;
+const drawScore=()=>{$('score').innerHTML=`${Math.round(shownScore).toLocaleString('en-US')}<small>pts</small>`};
+function scoreTick(dt){
+  if(shownScore===score)return;
+  const d=score-shownScore,st=Math.sign(d)*Math.max(1,Math.abs(d)*Math.min(1,dt*7));
+  shownScore=Math.abs(st)>=Math.abs(d)?score:shownScore+st;drawScore();
+}
+function bumpScore(up){const el=$('score');el.classList.remove('up','down');void el.offsetWidth;el.classList.add(up?'up':'down')}
+const stat=()=>{$('stat').textContent=`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
+drawScore();
 stat();
 let hinted=true;
 function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -615,7 +632,7 @@ function frame(now){
   for(let i=0;i<n;i++)step(h);
   if(charging)chargeT+=dt;
   if(bruiseT>0){bruiseT=Math.max(0,bruiseT-dt*0.7);const b=bruiseT;appleMat.color.setRGB(1-0.35*b,1-0.55*b,1-0.6*b)}
-  pose();updDust(dt);camUpdate(dt);
+  pose();updDust(dt);camUpdate(dt);scoreTick(dt);
   renderer.render(scene,camera);
 }
 pose();camUpdate(1);requestAnimationFrame(frame);
