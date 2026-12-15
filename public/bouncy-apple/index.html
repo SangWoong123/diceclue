@@ -332,11 +332,12 @@ $('snd').addEventListener('pointerdown',e=>{
 
 /* ---------- physics state ---------- */
 const G=-32,KC=170,DC=7,TAU=Math.PI*2;
-/* flips spin at one fixed speed (rad/s): about 0.63 s per full turn, whatever the jump.
-   Nothing snaps an unfinished flip back: the apple lands the way it is facing at touchdown.
-   So each flip needs its own air time. A second flip tapped too early in the jump, or too
-   many flips for the height, comes down upside down on the apple. */
-const FLIP_W=10;
+/* flips are free spin: a flip tap sets the apple turning and it keeps turning at that speed
+   until it touches down. Nothing snaps it upright: it lands the way it is facing.
+   The first flip tap of a jump spins it exactly one turn before touchdown. Each later flip tap
+   adds a fixed amount of spin (same way = faster, opposite = slower), so an extra flip lands
+   clean only when it is tapped at the right moment. */
+const FLIP_W=12,SPIN_MAX=30,SPIN_DRAG=0;
 const PENALTY=150;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
@@ -394,16 +395,16 @@ function settle(imp,onApple){
   else{vy=0;air=false;recover=false;endJump()}
 }
 function land(v){
-  const imp=-v;py=0;flipX=flipZ=false;
+  const imp=-v;py=0;flipX=flipZ=false;vrx*=0.15;vrz*=0.15;
   vc+=imp*0.5;
   if(!reduce)shake=Math.min(0.3,imp*0.016);
   const onApple=restX!==0||restZ!==0;
   if(jumpDone){thud(imp*0.6);settle(imp,onApple);return}  /* settling bounce, already scored */
   jumpDone=true;
   const dX=rx-x0,dZ=rz-z0;
-  const nx=Math.floor((Math.abs(dX)+0.65)/TAU),nz=Math.floor((Math.abs(dZ)+0.65)/TAU);
+  const nx=Math.floor((Math.abs(dX)+0.8)/TAU),nz=Math.floor((Math.abs(dZ)+0.8)/TAU);
   const wx=wrap(rx),wz=wrap(rz),t=tilt(wx,wz);
-  if(t<0.65){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
+  if(t<0.8){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
   else if(t<Math.PI/2){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
   else{
     if(Math.abs(wx)>=Math.abs(wz)){restX=wx>0?Math.PI:-Math.PI;restZ=0}
@@ -412,8 +413,11 @@ function land(v){
   }
   settle(imp,restX!==0||restZ!==0);
 }
+/* f=1: a half turn aimed at a target (righting from the apple side);
+   f=2: free spin, keeps turning at its own speed (with a little air drag) until it lands */
 function spin(r,rT,v,f,dt){
-  if(f){r+=v*dt;if((rT-r)*Math.sign(v)<=0){r=rT;v*=0.2;f=false}}
+  if(f===2){v*=Math.exp(-SPIN_DRAG*dt);r+=v*dt}
+  else if(f){r+=v*dt;if((rT-r)*Math.sign(v)<=0){r=rT;v*=0.2;f=false}}
   else{const k=air?(recover?70:10):110,d=air?(recover?9:1.2):9;v+=(-k*(r-rT)-d*v)*dt;r+=v*dt}
   return[r,v,f];
 }
@@ -439,14 +443,30 @@ stat();
 let hinted=true;
 function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function ptsPop(text,color){const el=$('pts');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
-function setX(){vrx=Math.sign(rxT-rx)*FLIP_W;flipX=vrx!==0;vry*=0.3}
-function setZ(){vrz=Math.sign(rzT-rz)*FLIP_W;flipZ=vrz!==0;vry*=0.3}
+/* time until the apple is back on the floor */
+const airTime=()=>Math.max(0.01,(vy+Math.sqrt(vy*vy+64*Math.max(0,py)))/32);
+/* righting from the apple side: turn to the target just before touchdown */
+const aimW=d=>Math.sign(d)*Math.max(10,Math.abs(d)/(airTime()*0.9));
+function setX(){vrx=aimW(rxT-rx);flipX=vrx!==0?1:false;vry*=0.3}
+function setZ(){vrz=aimW(rzT-rz);flipZ=vrz!==0?1:false;vry*=0.3}
+/* a flip tap adds spin in its direction: the first one of a jump is sized to make exactly
+   one turn before touchdown, later ones add a fixed kick (same way = faster, opposite = slower).
+   Nothing stops the spin: it lands the way it is facing. */
+function addSpin(v,f,d,first){
+  const nv=first&&f!==2?d*TAU/airTime():v+d*FLIP_W;
+  return clamp(nv,-SPIN_MAX,SPIN_MAX);
+}
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
   /* charge 0..1 from holding on the ground: up to 60% more launch speed (about 2.5x the height) */
   if(!air){vy=(flip||onApple?14:12.5)*(1+0.6*charge);vc-=5+4*charge;air=true}
-  else vy=Math.max(vy,0)*0.35+10.5;
+  /* mid-air: a hop tap juggles it higher; a flip tap only adds spin, so its timing decides the landing */
+  else if(!flip||jumpDone||onApple){
+    /* a juggle stretches the air time; a free spin slows to match, so it still lands the same way */
+    const t0=airTime();vy=Math.max(vy,0)*0.35+10.5;const k=t0/airTime();
+    if(flipX===2)vrx*=k;if(flipZ===2)vrz*=k;
+  }
   if(fresh){combo=1;peak=Math.max(0,py);x0=rx;z0=rz;jumpDone=false}
   else{combo++;pop(`x${combo}!`,'#ffd23f')}
   recover=false;
@@ -454,12 +474,12 @@ function kick(ox,oy,charge=0){
   if(restX){const d=(flip&&vert)?(oy<0?1:-1):(restX>0?-1:1);rxT=restX+d*Math.PI+((flip&&vert)?d*TAU:0);setX();restX=0}
   else if(flip&&vert){
     /* below the apple = front flip (top comes toward you), above = backflip */
-    rxT=(flipX?rxT:Math.round(rx/TAU)*TAU)+(oy<0?1:-1)*TAU;setX();
+    vrx=addSpin(vrx,flipX,oy<0?1:-1,fresh);flipX=2;vry*=0.3;
   }
   if(restZ){const d=(flip&&!vert)?(ox>0?1:-1):(restZ>0?-1:1);rzT=restZ+d*Math.PI+((flip&&!vert)?d*TAU:0);setZ();restZ=0}
   else if(flip&&!vert){
     /* left or right of the apple = side flip away from the tap */
-    rzT=(flipZ?rzT:Math.round(rz/TAU)*TAU)+(ox>0?1:-1)*TAU;setZ();
+    vrz=addSpin(vrz,flipZ,ox>0?1:-1,fresh);flipZ=2;vry*=0.3;
   }
   if(!flip&&!onApple){
     vry+=(Math.random()<.5?-1:1)*(2+Math.random()*3);
