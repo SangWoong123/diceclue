@@ -184,21 +184,28 @@ floor.rotation.set(-Math.PI/2,0,0.5);scene.add(floor);
 /* ---------- height wall behind the apple ----------
    1 world unit = 4 cm, so 25 units = 1 m. A tall wall stands behind the floor with a line every
    10 cm, a band every 50 cm and a label every 50 cm, so you can read how high the apple is.
-   It shades from the warm room colour into evening blue the higher it goes, and puffs of cloud
+   It shades smoothly from the warm room colour through sunset and dusk into night blue, and puffs of cloud
    at different depths stream past, which shows how fast it is rising or falling. */
 const UM=25,WALL_Z=-9,WALL_H=40*UM,RULER_X=-3.3,RULER_Z=-1.2;
+/* colour of the room at a height (world units): warm wood at the floor, then sunset orange,
+   dusk violet, sky blue and night blue, blended smoothly with no steps */
+const SKY=[[0,0x7a4a28],[1,0xb8693a],[3,0x8c5a86],[6,0x4f7bb5],[12,0x1e2f52]].map(([m,c])=>[m*UM,new THREE.Color(c)]);
+function skyAt(y,out){
+  if(y<=SKY[0][0])return out.copy(SKY[0][1]);
+  for(let i=1;i<SKY.length;i++)if(y<SKY[i][0]){const a=SKY[i-1],b=SKY[i];let t=(y-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);return out.copy(a[1]).lerp(b[1],t)}
+  return out.copy(SKY[SKY.length-1][1]);
+}
 function wallTex(){
   const c=document.createElement('canvas');c.width=256;c.height=1000;const g=c.getContext('2d');
   const px=1000/UM; /* pixels per unit; the tile is 1 m tall */
   g.fillStyle='#ffffff';g.fillRect(0,0,256,1000);
-  g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,0,256,500);
-  for(let i=0;i<10;i++){const y=Math.round(i*px*2.5);g.fillStyle=i%5?'rgba(0,0,0,.16)':'rgba(0,0,0,.34)';g.fillRect(0,y,256,i%5?2:4)}
+  for(let i=0;i<10;i++){const y=Math.round(i*px*2.5);g.fillStyle=i%5?'rgba(0,0,0,.1)':'rgba(0,0,0,.2)';g.fillRect(0,y,256,i%5?2:3)}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
 {
-  const geo=new THREE.PlaneGeometry(80,WALL_H,1,40);geo.translate(0,WALL_H/2,0);
-  const p=geo.attributes.position,col=[],lo=new THREE.Color(0x7a4a28),hi=new THREE.Color(0x3c5f8f),cc=new THREE.Color();
-  for(let i=0;i<p.count;i++){cc.copy(lo).lerp(hi,Math.min(1,p.getY(i)/(12*UM)));col.push(cc.r,cc.g,cc.b)}
+  const geo=new THREE.PlaneGeometry(80,WALL_H,1,200);geo.translate(0,WALL_H/2,0);
+  const p=geo.attributes.position,col=[],cc=new THREE.Color();
+  for(let i=0;i<p.count;i++){skyAt(p.getY(i),cc);col.push(cc.r,cc.g,cc.b)}
   geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const tex=wallTex();tex.repeat.set(80/10,WALL_H/UM);
   const wall=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,vertexColors:true}));
@@ -241,7 +248,7 @@ function labelTex(text){
     g.position.set(side*(3.5+r()*5),y,-2-r()*5);g.rotation.y=r()*3;g.scale.setScalar(0.7+r()*0.7);scene.add(g);
   }
 }
-const bgLo=new THREE.Color(BG),bgHi=new THREE.Color(0x1f3352);
+const bgC=new THREE.Color();
 
 /* ---------- soft blob shadow texture ---------- */
 function blobTex(){
@@ -715,8 +722,8 @@ function camUpdate(dt){
   /* on the way down the view moves with the apple at once, so it never drops below where it
      stands at rest on screen and stays in reach of a tap */
   if(air&&root.position.y<camY)camY=Math.max(PIV,root.position.y);
-  /* the room behind darkens into evening blue the higher the view goes */
-  {const k=clamp((camY-PIV)/(12*UM),0,1);scene.background.copy(bgLo).lerp(bgHi,k);scene.fog.color.copy(scene.background)}
+  /* the room behind shades smoothly through sunset into night blue the higher the view goes */
+  skyAt(camY-PIV,bgC).multiplyScalar(0.62);scene.background.copy(bgC);scene.fog.color.copy(bgC);
   let y=camY+CAM_AIM;placeCam(y);
   apple.updateWorldMatrix(true,false);
   for(let i=0;i<4;i++){
