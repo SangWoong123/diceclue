@@ -8,7 +8,7 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly red and yellow apple standing on white plastic forks on a wooden floor. Tap the apple to make it hop, or tap above, below or beside it to backflip, front flip or side flip. Landing on the forks scores points by trick (more flips and streaks score more); landing on the apple side loses points. Shows score and best score, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly red and yellow apple standing on white plastic forks on a wooden floor. Tap the apple to make it hop, or tap above, below or beside it to backflip, front flip or side flip. Holding a press while it stands squashes the apple for a higher jump. Landing on the forks scores points by trick (more flips and streaks score more); landing on the apple side loses points. Shows score and best score, with a share button, a link to DiceClue and a banner ad space below the play area.">
 <meta name="description" content="Bouncy Apple: tap the apple on fork legs to bounce it, flip it and stick the landing on the forks for points. Land on the apple and you lose points. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
@@ -101,7 +101,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
       <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
     </div>
   </div>
-  <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Land on the forks to score. Land on the apple and you lose points.</small></div>
+  <div id="hint">Tap the apple to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the apple</small></div>
   <div id="combo"></div>
   <div id="pts"></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -421,7 +421,7 @@ function step(dt){
     if(py>peak)peak=py;
     if(py<=0&&vy<0)land(vy);
   }
-  const target=air?-0.25:0;
+  const target=air?-0.25:chargeAmt()*1.1;
   vc+=(-KC*(comp-target)-DC*vc)*dt;comp+=vc*dt;
   if(comp>1.35){comp=1.35;if(vc>0)vc*=-0.3}
   if(comp<-0.45){comp=-0.45;if(vc<0)vc=0}
@@ -439,10 +439,11 @@ function pop(text,color){const el=$('combo');el.textContent=text;el.style.color=
 function ptsPop(text,color){const el=$('pts');el.textContent=text;el.style.color=color;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function setX(T){vrx=clamp((rxT-rx)/(T*0.78),-WMAX,WMAX);flipX=true;vry*=0.3}
 function setZ(T){vrz=clamp((rzT-rz)/(T*0.78),-WMAX,WMAX);flipZ=true;vry*=0.3}
-function kick(ox,oy){
+function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
-  if(!air){vy=flip||onApple?14:12.5;vc-=5;air=true}
+  /* charge 0..1 from holding on the ground: up to 60% more launch speed (about 2.5x the height) */
+  if(!air){vy=(flip||onApple?14:12.5)*(1+0.6*charge);vc-=5+4*charge;air=true}
   else vy=Math.max(vy,0)*0.35+10.5;
   if(fresh){combo=1;peak=Math.max(0,py);x0=rx;z0=rz;jumpDone=false}
   else{combo++;pop(`x${combo}!`,'#ffd23f')}
@@ -464,15 +465,38 @@ function kick(ox,oy){
     vrz+=-ox*1.5+(Math.random()-.5)*1.2;vrx+=(Math.random()-.5)*2.5;
   }
   taps++;stat();boing(combo);
+  if(charge>0.25)tone('sawtooth',90,420,0.25,0.05*charge);
 }
+/* on the ground a press is held: a quick tap jumps on release as before,
+   holding longer squashes the apple (charge) and letting go launches it higher */
+let charging=false,chargeT=0,chOx=0,chOy=0,chId=null;
+const CH_DELAY=0.12,CH_FULL=0.7;
+const chargeAmt=()=>charging?clamp((chargeT-CH_DELAY)/CH_FULL,0,1):0;
 function tap(e){
   if(e.cancelable)e.preventDefault();
   audioInit();
   /* where the tap lands, in apple radii from the apple's centre on screen (up = +) */
   const R=stage.getBoundingClientRect();
-  kick((e.clientX-R.left-aSX)/aSR,-(e.clientY-R.top-aSY)/aSR);
+  const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
   if(hinted){hinted=false;$('hint').style.opacity=0}
+  if(!air){
+    if(charging)return;
+    charging=true;chargeT=0;chOx=ox;chOy=oy;chId=e.pointerId;
+    try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+  }
+  kick(ox,oy,0);
 }
+function release(e){
+  if(!charging||(e&&e.pointerId!==chId))return;
+  const c=chargeAmt();charging=false;
+  if(air)return;
+  kick(chOx,chOy,c);
+}
+renderer.domElement.addEventListener('pointerup',release);
+renderer.domElement.addEventListener('pointercancel',release);
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+addEventListener('blur',()=>{charging=false});
 renderer.domElement.addEventListener('pointerdown',tap);
 /* only the play area swallows touches, so footer links and ads stay clickable */
 stage.addEventListener('touchstart',e=>{if(!e.target.closest('button')&&e.cancelable)e.preventDefault()},{passive:false});
@@ -486,6 +510,8 @@ function pose(){
   sy=clamp(sy,0.72,1.22);const sx=1/Math.sqrt(sy);
   const ay=HC-comp;
   apple.position.y=ay;apple.scale.set(sx,sy,sx);
+  /* full charge: the apple trembles */
+  const ch=chargeAmt();apple.position.x=ch>=1&&!reduce?(Math.random()-.5)*0.05:0;
   placeForks(ay,sx,sy);
   leafPivot.rotation.x=clamp(vc*0.06,-0.6,0.6);
   root.position.y=py+PIV;root.rotation.set(rx,ry,rz);
@@ -542,6 +568,7 @@ function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
   for(let i=0;i<n;i++)step(h);
+  if(charging)chargeT+=dt;
   if(bruiseT>0){bruiseT=Math.max(0,bruiseT-dt*0.7);const b=bruiseT;appleMat.color.setRGB(1-0.35*b,1-0.55*b,1-0.6*b)}
   pose();updDust(dt);camUpdate(dt);
   renderer.render(scene,camera);
