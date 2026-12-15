@@ -32,6 +32,41 @@ const BTN_BASE = {
   border: 0,
 };
 
+/* 사이트 상단 이동 바 — DiceClue 본게임과 /bouncy-apple/ 사이를 오간다.
+   레이아웃을 밀지 않도록 바깥 컨테이너의 위쪽 여백(40px/84px) 안에 절대 위치로 둔다. */
+const SITE_LINKS = [
+  { href: '/', label: 'DiceClue' },
+  { href: '/bouncy-apple/', label: 'Bouncy Apple' },
+];
+function SiteNav({ current }) {
+  return (
+    <nav
+      aria-label="Games"
+      style={{
+        position: 'absolute', top: 0, left: 0, right: 0, zIndex: 6, height: 34,
+        display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22,
+        font: monoFont(12), letterSpacing: '.1em', textTransform: 'uppercase',
+      }}
+    >
+      {SITE_LINKS.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          aria-current={l.href === current ? 'page' : undefined}
+          className="dc-sitenav"
+          style={{
+            color: INK, textDecoration: 'none', padding: '6px 2px',
+            opacity: l.href === current ? 1 : 0.6,
+            borderBottom: l.href === current ? `1px solid ${ACCENT}` : '1px solid transparent',
+          }}
+        >
+          {l.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** 채워진 버튼 */
 const solidBtn = (background, color, extra) => ({ ...BTN_BASE, background, color, border: `1px solid ${background}`, ...extra });
 
@@ -1298,6 +1333,7 @@ export default function DiceClueGame() {
         backgroundSize: '20px 20px',
       }}
     >
+      <SiteNav current="/" />
       {theme.garland && <Drift kind={theme.garland} />}
       <style>{`
         .dc-die:disabled { cursor: default; }
@@ -1388,6 +1424,7 @@ export default function DiceClueGame() {
           0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
           100% { opacity: 0; transform: translateY(340px) rotate(var(--rot, 340deg)); }
         }
+        .dc-sitenav:hover, .dc-sitenav:focus-visible { opacity: 1 !important; }
         .dc-ghost:hover { color: ${CREAM} !important; border-color: rgba(240,237,228,.75) !important; }
         .dc-accent:hover { background: ${ACCENT_HOVER} !important; }
         @media (max-width: 780px) {

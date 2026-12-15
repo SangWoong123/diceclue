@@ -49,7 +49,12 @@ body{display:flex;flex-direction:column;height:100dvh;font:500 16px/1.2 Fredoka,
 #stage{position:relative;flex:1 1 auto;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(30,12,2,.55) 100%)}
-#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;pointer-events:none}
+/* top bar: switch between DiceClue and Bouncy Apple. Sits above the play area, not on it. */
+#sitenav{flex:none;display:flex;justify-content:center;align-items:center;gap:22px;height:calc(34px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#2f1b0d;border-bottom:2px solid #6b4426}
+#sitenav a{color:#fff6e8;text-decoration:none;font-size:14px;padding:6px 2px;opacity:.65;border-bottom:2px solid transparent}
+#sitenav a:hover,#sitenav a:focus-visible{opacity:1}
+#sitenav a[aria-current]{opacity:1;font-weight:700;border-bottom-color:#ffd23f}
 h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 #stat{font-size:15px;margin-top:6px;opacity:.92}
 .btns{display:flex;gap:8px;flex:none}
@@ -81,6 +86,10 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 </style>
 </head>
 <body>
+<nav id="sitenav" aria-label="Games">
+  <a href="https://diceclue.com/">DiceClue</a>
+  <a href="./" aria-current="page">Bouncy Apple</a>
+</nav>
 <main id="stage" aria-label="Bouncy Apple game">
   <div id="vig"></div>
   <div id="hud">
