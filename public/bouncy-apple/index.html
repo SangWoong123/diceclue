@@ -569,7 +569,8 @@ function pose(){
   bigShadow.scale.setScalar(7.6*(1+lift*0.05));
   bigShadow.material.opacity=0.42/(1+lift*0.35);
 }
-let dist=12,camY=1.6;
+let dist=12;
+const camY=1.6,CAM_TILT=0.45,CAM_AIM=2.6,TOP_NDC=1/3;
 function resize(){
   const w=SW(),h=SH();renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=camera.aspect<1?50:38;
@@ -580,14 +581,21 @@ function resize(){
 }
 addEventListener('resize',resize);
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-const camDir=new THREE.Vector3(0,0.75,1).normalize();
+/* a flatter view, aimed above the apple so it sits in the lower part of the screen.
+   The camera stays put on small hops and only rises when the apple's top would pass
+   2/3 of the screen height, so there is always room above it to tap for a backflip. */
+const camDir=new THREE.Vector3(0,CAM_TILT,1).normalize();
+function placeCam(y){camera.position.set(0,y,0).addScaledVector(camDir,dist);camera.lookAt(0,y,0);camera.updateMatrixWorld()}
 function camUpdate(dt){
-  const want=1.6+Math.max(0,py-1.5)*0.75;
-  camY+=(want-camY)*Math.min(1,dt*5);
-  camera.position.set(0,camY,0).addScaledVector(camDir,dist);
-  if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2)}
-  camera.lookAt(0,camY,0);
-  camera.updateMatrixWorld();
+  let y=camY+CAM_AIM;placeCam(y);
+  apple.updateWorldMatrix(true,false);
+  for(let i=0;i<4;i++){
+    appleTop.set(0,0,0);apple.localToWorld(appleTop);appleTop.y+=1.1;
+    const d=camera.position.distanceTo(appleTop);appleTop.project(camera);
+    if(appleTop.y<=TOP_NDC)break;
+    y+=(appleTop.y-TOP_NDC)*d*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*1.02;placeCam(y);
+  }
+  if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2);camera.updateMatrixWorld()}
   appleNdc.set(0,0,0);apple.localToWorld(appleNdc);appleTop.copy(appleNdc);appleTop.y+=1;
   appleNdc.project(camera);appleTop.project(camera);
   const sw=SW(),sh=SH();
