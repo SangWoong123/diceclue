@@ -334,11 +334,12 @@ $('snd').addEventListener('pointerdown',e=>{
 const G=-32,KC=170,DC=7,TAU=Math.PI*2;
 /* flips are free spin: a flip tap sets the apple turning and it keeps turning at that speed
    until it touches down. Nothing snaps it upright: it lands the way it is facing.
-   The first flip tap of a jump spins it at a steady speed, a whole number of turns before
-   touchdown (one on a plain jump, two on a full squash). Each later flip tap
-   adds a fixed amount of spin (same way = faster, opposite = slower), so an extra flip lands
-   clean only when it is tapped at the right moment. */
-const FLIP_W=12,BASE_W=9,SPIN_MAX=30,SPIN_DRAG=0;
+   The first flip tap of a jump spins it gently, a whole number of turns before touchdown.
+   Each later flip tap adds a little spin (same way = faster, opposite = slower), and quick
+   taps in a row add more each time, so mashing speeds it up. Where it ends up facing at
+   touchdown is how it lands. How far from the apple you tap only picks the direction. */
+const SPIN_STEP=3.5,BASE_W=6,SPIN_MAX=22,SPIN_DRAG=0,CHAIN_GAP=0.4;
+let clock=0,lastFlipT=-9,lastFlipD=0,chain=0;
 const PENALTY=150;
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
@@ -423,6 +424,7 @@ function spin(r,rT,v,f,dt){
   return[r,v,f];
 }
 function step(dt){
+  clock+=dt;
   if(air){
     vy+=G*dt;py+=vy*dt;
     if(py>peak)peak=py;
@@ -458,7 +460,12 @@ function addSpin(v,f,d,first){
   if(first&&f!==2){
     /* spin at about BASE_W, rounded so it comes down on the forks: a higher jump makes more turns */
     const T=airTime(),n=Math.max(1,Math.round(BASE_W*T/TAU));nv=d*n*TAU/T;
-  }else nv=v+d*FLIP_W;
+  }else{
+    /* rapid taps the same way build up: each one adds more spin than the last (up to 2.5x) */
+    chain=(d===lastFlipD&&clock-lastFlipT<CHAIN_GAP)?Math.min(chain+1,3):0;
+    nv=v+d*SPIN_STEP*(1+0.5*chain);
+  }
+  lastFlipT=clock;lastFlipD=d;
   return clamp(nv,-SPIN_MAX,SPIN_MAX);
 }
 function kick(ox,oy,charge=0){
