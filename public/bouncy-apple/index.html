@@ -186,7 +186,7 @@ floor.rotation.set(-Math.PI/2,0,0.5);scene.add(floor);
    10 cm, a band every 50 cm and a label every 50 cm, so you can read how high the apple is.
    It shades smoothly from the warm room colour through sunset and dusk into night blue, and puffs of cloud
    at different depths stream past, which shows how fast it is rising or falling. */
-const UM=25,WALL_Z=-9,WALL_H=40*UM,RULER_X=-3.3,RULER_Z=-1.2;
+const UM=25,WALL_Z=-28,WALL_W=220,WALL_H=40*UM,RULER_X=-3.8,RULER_Z=-3.5;
 /* colour of the room at a height (world units): warm wood at the floor, then sunset orange,
    dusk violet, sky blue and night blue, blended smoothly with no steps */
 const SKY=[[0,0x7a4a28],[1,0xb8693a],[3,0x8c5a86],[6,0x4f7bb5],[12,0x1e2f52]].map(([m,c])=>[m*UM,new THREE.Color(c)]);
@@ -203,11 +203,11 @@ function wallTex(){
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
 {
-  const geo=new THREE.PlaneGeometry(80,WALL_H,1,200);geo.translate(0,WALL_H/2,0);
+  const geo=new THREE.PlaneGeometry(WALL_W,WALL_H,1,200);geo.translate(0,WALL_H/2,0);
   const p=geo.attributes.position,col=[],cc=new THREE.Color();
   for(let i=0;i<p.count;i++){skyAt(p.getY(i),cc);col.push(cc.r,cc.g,cc.b)}
   geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  const tex=wallTex();tex.repeat.set(80/10,WALL_H/UM);
+  const tex=wallTex();tex.repeat.set(WALL_W/10,WALL_H/UM);
   const wall=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,vertexColors:true}));
   wall.position.z=WALL_Z;scene.add(wall);
 }
@@ -245,7 +245,7 @@ function labelTex(text){
   for(let y=10;y<WALL_H;y+=6+r()*8){
     const g=new THREE.Group(),side=r()<.5?-1:1;
     for(let k=0;k<3;k++){const b=new THREE.Mesh(pg,pm);b.position.set((k-1)*0.9,r()*0.3,r()*0.4);b.scale.setScalar(k===1?0.9:0.55+r()*0.2);g.add(b)}
-    g.position.set(side*(3.5+r()*5),y,-2-r()*5);g.rotation.y=r()*3;g.scale.setScalar(0.7+r()*0.7);scene.add(g);
+    g.position.set(side*(5+r()*9),y,-6-r()*12);g.rotation.y=r()*3;g.scale.setScalar(0.7+r()*0.7);scene.add(g);
   }
 }
 const bgC=new THREE.Color();
@@ -706,7 +706,7 @@ function resize(){
   dist=Math.max(15,6.2/Math.tan(hf/2));
   /* phones: 10% closer, and the view shifted so the resting apple sits about a third of the way up */
   if(camera.aspect<1){dist/=1.1;camera.setViewOffset(w,h,0,-0.18*h,w,h)}else camera.clearViewOffset();
-  scene.fog.near=dist+4;scene.fog.far=dist+30;
+  scene.fog.near=dist+4;scene.fog.far=dist+70;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);
