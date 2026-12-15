@@ -181,6 +181,68 @@ function woodTex(){
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshLambertMaterial({map:woodTex()}));
 floor.rotation.set(-Math.PI/2,0,0.5);scene.add(floor);
 
+/* ---------- height wall behind the apple ----------
+   1 world unit = 4 cm, so 25 units = 1 m. A tall wall stands behind the floor with a line every
+   10 cm, a band every 50 cm and a label every 50 cm, so you can read how high the apple is.
+   It shades from the warm room colour into evening blue the higher it goes, and puffs of cloud
+   at different depths stream past, which shows how fast it is rising or falling. */
+const UM=25,WALL_Z=-9,WALL_H=40*UM,RULER_X=-3.3,RULER_Z=-1.2;
+function wallTex(){
+  const c=document.createElement('canvas');c.width=256;c.height=1000;const g=c.getContext('2d');
+  const px=1000/UM; /* pixels per unit; the tile is 1 m tall */
+  g.fillStyle='#ffffff';g.fillRect(0,0,256,1000);
+  g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,0,256,500);
+  for(let i=0;i<10;i++){const y=Math.round(i*px*2.5);g.fillStyle=i%5?'rgba(0,0,0,.16)':'rgba(0,0,0,.34)';g.fillRect(0,y,256,i%5?2:4)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+{
+  const geo=new THREE.PlaneGeometry(80,WALL_H,1,40);geo.translate(0,WALL_H/2,0);
+  const p=geo.attributes.position,col=[],lo=new THREE.Color(0x7a4a28),hi=new THREE.Color(0x3c5f8f),cc=new THREE.Color();
+  for(let i=0;i<p.count;i++){cc.copy(lo).lerp(hi,Math.min(1,p.getY(i)/(12*UM)));col.push(cc.r,cc.g,cc.b)}
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const tex=wallTex();tex.repeat.set(80/10,WALL_H/UM);
+  const wall=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,vertexColors:true}));
+  wall.position.z=WALL_Z;scene.add(wall);
+}
+/* a measuring strip standing just left of the apple, at its depth, so its marks line up with the apple's height */
+function rulerTex(){
+  const c=document.createElement('canvas');c.width=64;c.height=1000;const g=c.getContext('2d'),px=1000/UM;
+  g.fillStyle='rgba(255,246,232,.85)';g.fillRect(28,0,8,1000);
+  for(let i=0;i<10;i++){const y=Math.round(i*px*2.5),big=i%5===0;g.fillRect(big?8:18,y,big?48:28,big?6:3)}
+  const t=new THREE.CanvasTexture(c);t.wrapT=THREE.RepeatWrapping;return t;
+}
+{
+  const t=rulerTex();t.repeat.set(1,WALL_H/UM);t.offset.y=0;
+  const g=new THREE.PlaneGeometry(0.5,WALL_H);g.translate(0,WALL_H/2,0);
+  const ruler=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.75}));
+  ruler.position.set(RULER_X,0,RULER_Z);scene.add(ruler);
+}
+function labelTex(text){
+  const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
+  g.font='bold 56px Fredoka, system-ui, sans-serif';g.textAlign='right';g.textBaseline='middle';
+  g.lineWidth=10;g.strokeStyle='rgba(40,16,0,.7)';g.strokeText(text,248,50);
+  g.fillStyle='#fff6e8';g.fillText(text,248,50);
+  return new THREE.CanvasTexture(c);
+}
+{
+  const lg=new THREE.PlaneGeometry(2.4,0.9);
+  for(let h=1;h<=WALL_H/UM*2;h++){
+    const m=h/2,text=m<1?'50 cm':(Number.isInteger(m)?m+' m':m.toFixed(1)+' m');
+    const mesh=new THREE.Mesh(lg,new THREE.MeshBasicMaterial({map:labelTex(text),transparent:true,depthWrite:false,opacity:Number.isInteger(m)?1:.7}));
+    mesh.position.set(RULER_X-1.55,h*UM/2,RULER_Z);scene.add(mesh);
+  }
+}
+/* clouds: a few low-poly puffs from 40 cm up, left and right of the apple at different depths */
+{
+  const r=mulberry(21),pg=new THREE.IcosahedronGeometry(1,0),pm=new THREE.MeshLambertMaterial({color:0xfff1dc});
+  for(let y=10;y<WALL_H;y+=6+r()*8){
+    const g=new THREE.Group(),side=r()<.5?-1:1;
+    for(let k=0;k<3;k++){const b=new THREE.Mesh(pg,pm);b.position.set((k-1)*0.9,r()*0.3,r()*0.4);b.scale.setScalar(k===1?0.9:0.55+r()*0.2);g.add(b)}
+    g.position.set(side*(3.5+r()*5),y,-2-r()*5);g.rotation.y=r()*3;g.scale.setScalar(0.7+r()*0.7);scene.add(g);
+  }
+}
+const bgLo=new THREE.Color(BG),bgHi=new THREE.Color(0x1f3352);
+
 /* ---------- soft blob shadow texture ---------- */
 function blobTex(){
   const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
@@ -650,6 +712,11 @@ const camDir=new THREE.Vector3(0,CAM_TILT,1).normalize();
 function placeCam(y){camera.position.set(0,y,0).addScaledVector(camDir,dist);camera.lookAt(0,y,0);camera.updateMatrixWorld()}
 function camUpdate(dt){
   camY+=(root.position.y-camY)*Math.min(1,dt*CAM_FOLLOW);
+  /* on the way down the view moves with the apple at once, so it never drops below where it
+     stands at rest on screen and stays in reach of a tap */
+  if(air&&root.position.y<camY)camY=Math.max(PIV,root.position.y);
+  /* the room behind darkens into evening blue the higher the view goes */
+  {const k=clamp((camY-PIV)/(12*UM),0,1);scene.background.copy(bgLo).lerp(bgHi,k);scene.fog.color.copy(scene.background)}
   let y=camY+CAM_AIM;placeCam(y);
   apple.updateWorldMatrix(true,false);
   for(let i=0;i<4;i++){
