@@ -346,8 +346,11 @@ const G=-32,KC=170,DC=7,TAU=Math.PI*2;
 const SPIN_STEP=3.5,BASE_W=6,SPIN_MAX=22,SPIN_DRAG=0,CHAIN_GAP=0.4;
 let clock=0,lastFlipT=-9,lastFlipD=0,chain=0;
 const PENALTY=150;
-/* landing: under 60° from upright = clean, 60-90° = Oops (no points), over 90° = on the apple */
-const CLEAN=Math.PI/3;
+/* landing, by tilt from upright at touchdown:
+   under 15° Perfect (flip points x2), 15-35° Good (x1), 35-55° OK (x0.3),
+   55-90° Oops (no points, streak breaks), over 90° on the apple (-150) */
+const DEG=Math.PI/180,CLEAN=55*DEG;
+const GRADES=[[15*DEG,'Perfect',2,'#7dff8a'],[35*DEG,'Good',1,'#ffd23f'],[CLEAN,'OK',0.3,'#ffb27a']];
 let py=0,vy=0,comp=0,vc=0,rx=0,rz=0,vrx=0,vrz=0,ry=0,vry=0,air=false;
 let rxT=0,rzT=0,flipX=false,flipZ=false,recover=false;
 /* resting side: 0,0 = on the forks; ±PI on one axis = on the apple side, forks up */
@@ -372,18 +375,21 @@ function addScore(p){
   if(score>bestScore){bestScore=score;try{localStorage.setItem(BEST_KEY,String(bestScore))}catch(e){}}
   stat();
 }
-/* clean landing on the forks: points by trick.
+/* landing on the forks: points by trick, scaled by how straight it came down.
    n flips in one jump = 100 x (1+2+..+n), plus the jump height in cm,
-   times a streak bonus (x1.25 per clean flip landing in a row, up to x3). A plain hop = +10. */
-function trick(nx,nz,dX){
+   times the landing grade, times a streak bonus (x1.25 per flip landing in a row, up to x3).
+   A plain hop with no flip scores nothing. */
+function trick(nx,nz,dX,t){
   const n=nx+nz,cm=Math.round(peak*4);
   if(n>0){
+    const [,grade,gm,col]=GRADES.find(g=>t<g[0]);
     flips+=n;streak++;
     const mult=Math.min(3,1+0.25*(streak-1));
-    const pts=Math.round((100*n*(n+1)/2+cm)*mult);
+    const pts=Math.round((100*n*(n+1)/2+cm)*gm*mult);
     addScore(pts);pop(flipName(n,nx,nz,dX),'#ffd23f');
-    ptsPop(`+${pts}`+(mult>1?`  ×${mult} streak`:''),'#ffd23f');cheer();
-  }else{addScore(10);ptsPop('+10','#fff6e8')}
+    ptsPop(`${grade}  +${pts}`+(mult>1?`  ×${mult} streak`:''),col);
+    if(gm>=1)cheer();
+  }
 }
 function bruise(imp){
   addScore(-PENALTY);streak=0;bruiseT=1;
@@ -413,7 +419,7 @@ function land(v){
   const dX=rx-x0,dZ=rz-z0;
   const nx=Math.floor((Math.abs(dX)+CLEAN)/TAU),nz=Math.floor((Math.abs(dZ)+CLEAN)/TAU);
   const wx=wrap(rx),wz=wrap(rz),t=tilt(wx,wz);
-  if(t<CLEAN){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX)}
+  if(t<CLEAN){restX=restZ=0;dust(imp);thud(imp);trick(nx,nz,dX,t)}
   else if(t<Math.PI/2){restX=restZ=0;dust(imp);thud(imp);streak=0;pop('Oops!','#ff9a76')}
   else{
     if(Math.abs(wx)>=Math.abs(wz)){restX=wx>0?Math.PI:-Math.PI;restZ=0}
