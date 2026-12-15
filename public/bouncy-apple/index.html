@@ -542,7 +542,7 @@ function resize(){
   const w=SW(),h=SH();renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=camera.aspect<1?50:38;
   const vf=THREE.MathUtils.degToRad(camera.fov),hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
-  dist=Math.max(11,4.4/Math.tan(hf/2));
+  dist=Math.max(15,6.2/Math.tan(hf/2));
   scene.fog.near=dist+4;scene.fog.far=dist+30;
   camera.updateProjectionMatrix();
 }
