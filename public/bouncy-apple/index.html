@@ -722,6 +722,8 @@ try{bestChain=+localStorage.getItem(BOING_KEY)||0;totalBoings=+localStorage.getI
 /* the current run of boings: how many, and when the last tap came (game clock, seconds) */
 let bN=0,bOn=false,bLast=-9;
 const B_END=0.8;
+/* a finger held down on the floor keeps the snack squashed; letting go springs it up tall */
+let bHold=false,bHoldId=null;
 /* coins (the wallet lives with the start screen, in BA): Boing pays 1 per boing,
    Go Up pays 1 coin per 50 points of a landed trick (at least 1) */
 const coinsEl=$('coins'),coinsN=coinsEl.querySelector('span');
@@ -809,16 +811,17 @@ function spin(r,rT,v,f,dt){
 }
 function step(dt){
   clock+=dt;
-  if(bOn&&!air&&clock-bLast>B_END)boingResult();
+  if(bOn&&!air&&!bHold&&clock-bLast>B_END)boingResult();
   if(air){
     vy+=G*dt;py+=vy*dt;
     if(py>peak)peak=py;
     if(py<=0&&vy<0)land(vy);
   }
-  const target=air?-0.25:chargeAmt()*1.1;
+  const target=air?-0.25:bHold?1.15:chargeAmt()*1.1;
   vc+=(-KC*(comp-target)-DC*vc)*dt;comp+=vc*dt;
   if(comp>1.35){comp=1.35;if(vc>0)vc*=-0.3}
-  if(comp<-0.45){comp=-0.45;if(vc<0)vc=0}
+  const cMin=MODE==='go-up'?-0.45:-0.8;
+  if(comp<cMin){comp=cMin;if(vc<0)vc=0}
   [rx,vrx,flipX]=spin(rx,rxT,vrx,flipX,dt);
   [rz,vrz,flipZ]=spin(rz,rzT,vrz,flipZ,dt);
   if(!air){rx=clamp(rx,restX-0.12,restX+0.12);rz=clamp(rz,restZ-0.12,restZ+0.12)}
@@ -902,20 +905,30 @@ function addSpin(v,f,d,first){
    Every tap after that, while you keep tapping, squashes it on the spot without leaving the
    floor, with a boing each time. Each boing is counted and pays a coin. A run ends once it
    has stood still for a moment; then the count is shown and the best is kept. */
-function boingKick(){
+function boingKick(e){
   const start=!bOn;bLast=clock;
   if(start){bOn=true;bN=0}
   bN++;taps++;score++;totalBoings++;bumpScore(true);boingNote(bN);earn(1);
   if(start&&!air){vy=10.5;air=true;recover=false;jumpDone=true;vc-=4.5}
-  else squash(1);
+  else squash(1,e);
   if(bN%10===0){pop(`${bN} boings!`,'#ffd23f');cheer()}
 }
-/* a press on the ground: it squashes down and springs back, with a little wobble.
+/* a press on the ground squashes it down and holds it there while the finger stays down;
+   letting go springs it back up into a big stretch, with a little wobble.
    In the air the tap only stretches it a little. */
-function squash(k){
-  if(air){vc-=2.5*k}
-  else{vc+=(12+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k)}
+function squash(k,e){
+  if(air){vc-=2.5*k;return}
+  vc+=(12+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k);
   vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;vrx+=(Math.random()-.5)*1.2*k;vrz+=(Math.random()-.5)*1.2*k;
+  bHold=true;bHoldId=e?e.pointerId:null;
+  if(e)try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+}
+function unsquash(e){
+  if(!bHold||(e&&bHoldId!=null&&e.pointerId!==bHoldId))return;
+  bHold=false;bLast=Math.max(bLast,clock);
+  /* the spring back overshoots into a tall stretch; a longer squash pushes back harder */
+  vc-=12+6*clamp(comp,0,1.2);
+  vry+=(Math.random()-.5)*1.5;
 }
 function boingResult(){
   const n=bN;bOn=false;
@@ -926,7 +939,7 @@ function boingResult(){
 }
 /* the start screen: tapping the snack squashes it with a boing (no coins there) */
 let menuN=0;
-function menuPoke(){menuN++;boingNote(menuN);squash(0.9)}
+function menuPoke(e){menuN++;boingNote(menuN);squash(0.9,e)}
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
@@ -972,8 +985,8 @@ function tap(e){
   const R=stage.getBoundingClientRect();
   const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
   if(hinted){hinted=false;$('hint').style.opacity=0}
-  if(MODE==='boing'){boingKick();return}
-  if(MODE==='menu'){menuPoke();return}
+  if(MODE==='boing'){boingKick(e);return}
+  if(MODE==='menu'){menuPoke(e);return}
   if(!air){
     if(charging)return;
     charging=true;chargeT=0;chOx=ox;chOy=oy;chId=e.pointerId;
@@ -983,6 +996,7 @@ function tap(e){
   kick(ox,oy,0);
 }
 function release(e){
+  if(bHold)unsquash(e);
   if(!charging||(e&&e.pointerId!==chId))return;
   const c=chargeAmt();charging=false;
   if(air)return;
@@ -991,7 +1005,7 @@ function release(e){
 renderer.domElement.addEventListener('pointerup',release);
 renderer.domElement.addEventListener('pointercancel',release);
 addEventListener('pointerup',release);addEventListener('pointercancel',release);
-addEventListener('blur',()=>{charging=false});
+addEventListener('blur',()=>{charging=false;if(bHold)unsquash()});
 renderer.domElement.addEventListener('pointerdown',tap);
 /* only the play area swallows touches, so footer links and ads stay clickable */
 stage.addEventListener('touchstart',e=>{if(!e.target.closest('button,#menu')&&e.cancelable)e.preventDefault()},{passive:false});
@@ -1001,7 +1015,8 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- pose + camera ---------- */
 const tipLocal=new THREE.Vector3();
 function pose(){
-  let sy=1-0.17*comp+(air?Math.min(0.14,Math.abs(vy)*0.01):0);
+  /* Boing and the start screen stretch further on the spring back */
+  let sy=1-(comp<0&&MODE!=='go-up'?0.26:0.17)*comp+(air?Math.min(0.14,Math.abs(vy)*0.01):0);
   sy=clamp(sy,0.72,1.22);const sx=1/Math.sqrt(sy);
   const ay=HC-comp;
   apple.position.y=ay;apple.scale.set(sx,sy,sx);
@@ -1127,19 +1142,19 @@ $('share').addEventListener('click',async()=>{
 /* ---------- modes ---------- */
 function resetRun(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;x0=z0=0;
-  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;bOn=false;bN=0;
+  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;bOn=false;bN=0;bHold=false;
   combo=0;peak=0;streak=0;score=0;shownScore=0;flips=0;taps=0;chain=0;bruiseT=0;tintChar(0);
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='boing'
-    ?`Tap to boing<small>Keep tapping fast to squash it on the spot, boing after boing.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
+    ?`Tap to boing<small>Keep tapping to squash it on the spot, boing after boing.<br>Hold to keep it squashed, let go to spring it up.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
   coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   drawScore();stat();
 }
 function resetPose(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
-  bOn=false;bN=0;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
+  bOn=false;bN=0;bHold=false;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
 }
 BA.enter=(m,k)=>{MODE=m;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
 BA.leave=()=>{
