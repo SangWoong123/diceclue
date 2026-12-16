@@ -8,8 +8,8 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: press to squash the snack and let go to boing it up, higher the longer you hold, and it bounces a few times as it lands, with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
-<meta name="description" content="Bouncy Apple: a snack on fork legs. Squash it and boing it up, bounce after bounce, in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: press to squash the snack and let go to boing it up, higher the longer you hold, and it bounces a few times as it lands, with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Build mode: drag snacks into place; each one is joined to the nearest snacks by forks, and you build a tower as tall as you can from 20 snacks, making triangles so it doesn't fall over, while overloaded forks snap; every centimetre of height earns a coin. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="description" content="Bouncy Apple: a snack on fork legs. Squash it and boing it up, bounce after bounce, in Boing mode, flip it and stick the landing on the forks in Go Up, or stick snacks together with forks and build a tower in Build. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
 <!-- ===== URLs: if the game moves to another path, change these 5 lines ===== -->
@@ -116,9 +116,9 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 #mascot.locked svg{filter:grayscale(1) brightness(.6) drop-shadow(0 8px 6px rgba(0,0,0,.45))}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1.12,.86)}12%{transform:translateY(0) scale(.94,1.08)}50%{transform:translateY(-26%) scale(1,1)}88%{transform:translateY(0) scale(1,1)}}
 .mbot{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px);width:100%}
-.modes{display:flex;gap:10px;width:min(420px,100%)}
-.mbtn{flex:1 1 0;font:700 clamp(22px,6vmin,30px)/1 Fredoka,system-ui,sans-serif;color:#fff6e8;letter-spacing:.04em;padding:.45em .4em .5em;border-radius:18px;border:2px solid #6b4426;background:rgba(47,27,13,.9);box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;text-shadow:0 3px 0 #8c1a12;transition:transform .08s,border-color .15s}
-.mbtn small{display:block;font-size:max(12px,.48em);font-weight:500;letter-spacing:0;line-height:1.2;margin-top:.4em;opacity:.75;text-shadow:none}
+.modes{display:flex;gap:8px;width:min(480px,100%)}
+.mbtn{flex:1 1 0;font:700 clamp(19px,5.4vmin,28px)/1 Fredoka,system-ui,sans-serif;color:#fff6e8;letter-spacing:.04em;padding:.45em .4em .5em;border-radius:18px;border:2px solid #6b4426;background:rgba(47,27,13,.9);box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;text-shadow:0 3px 0 #8c1a12;transition:transform .08s,border-color .15s}
+.mbtn small{display:block;font-size:max(11px,.46em);font-weight:500;letter-spacing:0;line-height:1.2;margin-top:.4em;opacity:.75;text-shadow:none}
 .mbtn:hover{border-color:#ffd23f}
 .mbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .mbtn:focus-visible,.pick:focus-visible,#buy:focus-visible,#mascot:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -141,6 +141,13 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 .coin{width:22px;height:22px;flex:none;vertical-align:-5px}
 #coins{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:700;margin-top:6px;color:#ffe27a;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(60,20,0,.8);transform-origin:left center}
 #coins.up{animation:bump .3s ease-out}
+/* Build mode: the snacks left, the Build again button */
+#again{position:absolute;left:50%;bottom:clamp(18px,6%,48px);transform:translateX(-50%);z-index:3;font:700 20px Fredoka,system-ui,sans-serif;color:#2f1b0d;padding:12px 26px;border-radius:999px;border:0;background:#ffd23f;box-shadow:0 4px 0 #8c1a12;cursor:pointer}
+#again[hidden]{display:none}
+#again:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #8c1a12}
+#again:focus-visible{outline:3px solid #fff6e8;outline-offset:2px}
+#restart[hidden]{display:none}
+#stage.menu-on #again{visibility:hidden}
 #nogl{display:none;max-width:300px;font-size:14px;opacity:.85}
 /* no 3D (or the game is still loading): a plain dark wood backdrop and a drawn snack instead */
 #menu.flat{background:radial-gradient(ellipse at 50% 42%,#6b3f1f 0%,#3a2210 55%,#2a170a 100%)}
@@ -160,6 +167,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
     <div><h1>Bouncy Apple</h1><div id="score" aria-label="Score">0 <small>pts</small></div><div id="stat">Best 0 · Flips 0</div><div id="coins" aria-label="Coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg><span>0</span></div></div>
     <div class="btns">
       <button id="home" class="rb" aria-label="Back to start screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+      <button id="restart" class="rb" aria-label="Start building again" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
     </div>
@@ -169,6 +177,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
   <div id="combo"></div>
   <div id="pts"></div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <button id="again" hidden>Build again</button>
   <section id="menu" class="flat" aria-label="Start screen">
     <div id="wallet" aria-label="Coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg><b id="coinN">0</b></div>
     <div class="mtop"><h2 class="ttl"><span>Bouncy Apple</span></h2><p>Pick a game and a snack</p></div>
@@ -177,6 +186,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
     <div class="modes">
       <button class="mbtn" data-mode="boing">BOING<small>Squash it, let go, boing boing</small></button>
       <button class="mbtn" data-mode="go-up">GO UP<small>Jump, flip and land it for points</small></button>
+      <button class="mbtn" data-mode="build">BUILD<small>Stick snacks together with forks, build it tall</small></button>
     </div>
     <div class="picker">
       <h2>Pick your snack</h2>
@@ -216,7 +226,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 
 <script>
 /* ---------- start screen: picks the mode and the snack (works even before the 3D game loads) ----------
-   #boing and #go-up in the address open a mode; no hash shows the start screen. */
+   #boing, #go-up and #build in the address open a mode; no hash shows the start screen. */
 window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
 {
   /* game money: one coin wallet for every mode, kept in this browser.
@@ -278,7 +288,7 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
   mascot.addEventListener('click',()=>{mascot.style.animation='none';void mascot.offsetWidth;mascot.style.animation='';BA.sfx&&BA.sfx(3)});
   for(const b of document.querySelectorAll('.mbtn'))b.addEventListener('click',()=>{BA.audio&&BA.audio();location.hash=b.dataset.mode});
   BA.route=function(){
-    const h=location.hash.slice(1),m=(h==='boing'||h==='go-up')&&!BA.noGL?h:null;
+    const h=location.hash.slice(1),m=(h==='boing'||h==='go-up'||h==='build')&&!BA.noGL?h:null;
     BA.mode=m;menu.hidden=!!m;
     menu.classList.toggle('flat',!BA.ready);
     document.getElementById('stage').classList.toggle('menu-on',!m);
@@ -831,14 +841,14 @@ function step(dt){
 /* ---------- input ---------- */
 /* the total counts up (or down) to the real score so you can watch it build */
 let shownScore=0;
-const drawScore=()=>{$('score').innerHTML=`${Math.round(shownScore).toLocaleString('en-US')} <small>${MODE==='boing'?'boings':'pts'}</small>`};
+const drawScore=()=>{if(MODE==='build')return;$('score').innerHTML=`${Math.round(shownScore).toLocaleString('en-US')} <small>${MODE==='boing'?'boings':'pts'}</small>`};
 function scoreTick(dt){
   if(shownScore===score)return;
   const d=score-shownScore,st=Math.sign(d)*Math.max(1,Math.abs(d)*Math.min(1,dt*7));
   shownScore=Math.abs(st)>=Math.abs(d)?score:shownScore+st;drawScore();
 }
 function bumpScore(up){const el=$('score');el.classList.remove('up','down');void el.offsetWidth;el.classList.add(up?'up':'down')}
-const stat=()=>{$('stat').textContent=MODE==='boing'?`Best ${bestChain} in a row · ${totalBoings.toLocaleString('en-US')} boings in all`:`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
+const stat=()=>{if(MODE==='build'){if(BS)buildHud();return}$('stat').textContent=MODE==='boing'?`Best ${bestChain} in a row · ${totalBoings.toLocaleString('en-US')} boings in all`:`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
 drawScore();
 /* this jump's points, shown big in the upper middle from take-off: they count up as each flip
    comes round (what a clean landing would pay, before the landing grade), then show the graded
@@ -1013,6 +1023,7 @@ function tap(e){
   const R=stage.getBoundingClientRect();
   const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
   if(hinted){hinted=false;$('hint').style.opacity=0}
+  if(MODE==='build'){bDown(e);return}
   if(MODE==='boing'){boingKick(e);return}
   if(MODE==='menu'){menuPoke(e);return}
   if(!air){
@@ -1024,6 +1035,7 @@ function tap(e){
   kick(ox,oy,0);
 }
 function release(e){
+  if(MODE==='build'){bUp(e);return}
   if(bHold)unsquash(e);
   if(!charging||(e&&e.pointerId!==chId))return;
   const c=chargeAmt();charging=false;
@@ -1033,7 +1045,7 @@ function release(e){
 renderer.domElement.addEventListener('pointerup',release);
 renderer.domElement.addEventListener('pointercancel',release);
 addEventListener('pointerup',release);addEventListener('pointercancel',release);
-addEventListener('blur',()=>{charging=false;if(bHold)unsquash()});
+addEventListener('blur',()=>{charging=false;if(bHold)unsquash();if(MODE==='build')bUp(null)});
 renderer.domElement.addEventListener('pointerdown',tap);
 /* only the play area swallows touches, so footer links and ads stay clickable */
 stage.addEventListener('touchstart',e=>{if(!e.target.closest('button,#menu')&&e.cancelable)e.preventDefault()},{passive:false});
@@ -1097,7 +1109,8 @@ function resize(){
 let menuOff=null;
 function viewOff(){
   const w=SW(),h=SH();
-  if(MODE==='menu'&&menuOff!==null)camera.setViewOffset(w,h,0,menuOff,w,h);
+  if(MODE==='build')camera.clearViewOffset();
+  else if(MODE==='menu'&&menuOff!==null)camera.setViewOffset(w,h,0,menuOff,w,h);
   else if(camera.aspect<1)camera.setViewOffset(w,h,0,-0.18*h,w,h);else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
@@ -1140,6 +1153,302 @@ function camUpdate(dt){
   aSR=Math.max(24,Math.abs(appleTop.y-appleNdc.y)/2*sh);
 }
 
+/* ---------- Build mode: stick snacks together with forks and build as tall as you can ----------
+   Like the apple-and-fork towers people make in class: every snack you place is joined to the
+   nearest one or two by a fork. Joints turn freely, so a snack held by one fork swings down and
+   only triangles stand. Forks bend under load (they go orange, then red) and snap if it gets too
+   much or something falls on them. You get BUILD_N snacks a run; your height counts once the
+   structure has stood still for a moment, and each new centimetre of it pays a coin. */
+/* BUILD-SIM START */
+/* Build mode physics, in the flat plane of the structure (x across, y up, world units: 25 = 1 m).
+   Each snack is a heavy ball; each fork is a stiff spring between two snacks that bends a bit
+   under load and snaps if pulled or pushed too hard. The joints turn freely, so only triangles
+   hold their shape: a snack held by one fork swings down, two forks make it stand. */
+const BuildSim=(()=>{
+  const G=-45,K=6000,CD=36,AIR=0.25,BREAK=1150,MU=14,REP=3000;
+  const DMIN=2.6,DMAX=5.0,GAP=2.3;
+  function make(r,rf=r){
+    const S={nodes:[],struts:[],r,rf,broken:[],t:0,still:0};
+    S.add=(x,y)=>{const n={x,y,vx:0,vy:0,fx:0,fy:0,id:S.nodes.length,hit:0};S.nodes.push(n);return n};
+    S.link=(a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y);const s={a,b,rest:d,f:0,id:S.struts.length};S.struts.push(s);return s};
+    /* where a new snack at (x,y) would go: on the floor if it's close to it, and which snacks
+       its forks would reach (the nearest two in reach). ok=false if it's too close to another
+       snack or reaches none. */
+    S.probe=(x,y)=>{
+      if(y<rf+0.6)y=rf;
+      let tooClose=false;const c=[];
+      for(const n of S.nodes){const d=Math.hypot(n.x-x,n.y-y);if(d<GAP)tooClose=true;else if(d>=DMIN*0.9&&d<=DMAX)c.push([d,n])}
+      c.sort((p,q)=>p[0]-q[0]);
+      /* the nearest one, then the nearest one in a clearly different direction (so the two forks
+         make a triangle, not a straight line) */
+      const to=[];
+      for(const [,n] of c){
+        if(!to.length){to.push(n);continue}
+        const o=to[0],a1=Math.atan2(o.y-y,o.x-x),a2=Math.atan2(n.y-y,n.x-x);
+        let da=Math.abs(a1-a2);if(da>Math.PI)da=2*Math.PI-da;
+        if(da>0.45&&da<Math.PI-0.45){to.push(n);break}
+      }
+      return{x,y,to,ok:!tooClose&&to.length>0};
+    };
+    S.place=(p)=>{if(!p.ok)return null;const n=S.add(p.x,p.y);for(const o of p.to)S.link(o,n);S.still=0;return n};
+    S.step=(h)=>{
+      S.t+=h;
+      for(const n of S.nodes){n.fx=0;n.fy=G}
+      for(let i=S.struts.length-1;i>=0;i--){
+        const s=S.struts[i],a=s.a,b=s.b;
+        const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,ux=dx/d,uy=dy/d;
+        const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;
+        const f=K*(d-s.rest)+CD*rv;
+        s.f=K*(d-s.rest);
+        if(Math.abs(s.f)>BREAK){S.struts.splice(i,1);S.broken.push({s,x:(a.x+b.x)/2,y:(a.y+b.y)/2,ang:Math.atan2(dy,dx),vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2,tension:s.f>0});continue}
+        a.fx+=f*ux;a.fy+=f*uy;b.fx-=f*ux;b.fy-=f*uy;
+      }
+      /* snacks that aren't joined push each other away instead of passing through */
+      const N=S.nodes;
+      for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
+        const a=N[i],b=N[j],dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;
+        if(dd>=4*r*r)continue;
+        const d=Math.sqrt(dd)||1e-6,p=REP*(2*r-d)/d;
+        a.fx-=p*dx;a.fy-=p*dy;b.fx+=p*dx;b.fy+=p*dy;
+      }
+      const damp=Math.exp(-AIR*h);let vmax=0;
+      for(const n of N){
+        n.vx=(n.vx+n.fx*h)*damp;n.vy=(n.vy+n.fy*h)*damp;
+        n.x+=n.vx*h;n.y+=n.vy*h;
+        if(n.y<rf){
+          if(n.vy<-6)n.hit=Math.max(n.hit,-n.vy);
+          n.y=rf;if(n.vy<0)n.vy=0;
+          /* floor grip: sliding slows hard, and a slow slide stops dead */
+          n.vx*=Math.exp(-MU*h);if(Math.abs(n.vx)<0.25)n.vx=0;
+        }
+        const v=Math.hypot(n.vx,n.vy);if(v>vmax)vmax=v;
+      }
+      S.vmax=vmax;
+      S.still=vmax<0.35?S.still+h:0;
+    };
+    S.top=()=>{let t=0;for(const n of S.nodes)if(n.y>t)t=n.y;return t};
+    return S;
+  }
+  return{make,DMIN,DMAX,BREAK};
+})();
+/* BUILD-SIM END */
+const BUILD_N=20,BUILD_KEY='bouncy-apple:best-build';
+const bGroup=new THREE.Group();bGroup.visible=false;scene.add(bGroup);
+let BS=null,bLeft=0,bRunBest=0,bBest=0,bCur=0,bLastPlace=-9,bDone=false,bShownH=-1;
+let bGhost=null,bGhostKey=null,bDrag=false,bDragId=null,bDragX=0,bDragY=0,bTouch=false,bProbe=null;
+let bCX=0,bCY=6,bDist=16,bTop=0;
+const bNodes=[],bStruts=new Map(),bDebris=[],bHist=[];
+try{bBest=+localStorage.getItem(BUILD_KEY)||0}catch(e){}
+const fmtH=cm=>cm<100?`${Math.round(cm)} cm`:`${(cm/100).toFixed(2)} m`;
+/* a fork between two snacks: its own material, so each can show how hard it's working */
+const fWhite=new THREE.Color(0xf4f6f8),fHot=new THREE.Color(0xff9a3c),fRed=new THREE.Color(0xe5322b);
+function forkMesh(opacity){
+  const m=new THREE.MeshLambertMaterial({color:0xf4f6f8,emissive:0x2a2a2e,transparent:opacity<1,opacity});
+  return new THREE.Mesh(fGeo,m);
+}
+const upV=new THREE.Vector3(0,1,0),dirV=new THREE.Vector3();
+/* lay a fork from (ax,ay) to (bx,by): tines in one snack, handle end in the other */
+function layFork(mesh,ax,ay,bx,by,ra,rb,flip){
+  let dx=bx-ax,dy=by-ay;const d=Math.hypot(dx,dy)||1e-6;dx/=d;dy/=d;
+  if(flip){[ax,ay,bx,by]=[bx,by,ax,ay];dx=-dx;dy=-dy;[ra,rb]=[rb,ra]}
+  const span=Math.max(0.6,d-0.4*(ra+rb));
+  dirV.set(dx,dy,0);mesh.quaternion.setFromUnitVectors(upV,dirV);
+  mesh.position.set(ax+dx*ra*0.4,ay+dy*ra*0.4,0);
+  mesh.scale.set(0.8,span/L,0.8);
+}
+/* one snack of the structure: a copy of the picked snack, turned a random way */
+function snackMesh(){
+  const g=new THREE.Group(),m=built[charKey].g.clone();
+  m.rotation.set((Math.random()-.5)*0.5,Math.random()*TAU,(Math.random()-.5)*0.5);
+  g.add(m);bGroup.add(g);
+  const sh=mkShadow(.4,.012);sh.visible=true;
+  return{g,m,sh,spin:0};
+}
+/* the see-through snack and forks that follow your finger before you let go */
+function ghostSetup(){
+  if(bGhost&&bGhostKey===charKey)return;
+  if(bGhost)bGroup.remove(bGhost.g);
+  const g=built[charKey].g.clone();
+  g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.45;o.material.depthWrite=false}});
+  const wrap=new THREE.Group();wrap.add(g);wrap.visible=false;bGroup.add(wrap);
+  const forks=[forkMesh(0.55),forkMesh(0.55)];for(const f of forks){f.visible=false;bGroup.add(f)}
+  bGhost={g:wrap,body:g,forks};bGhostKey=charKey;
+}
+const bRad=()=>(C.bot+C.hx+C.hz)/3;
+function buildReset(){
+  for(const n of bNodes){bGroup.remove(n.v.g);scene.remove(n.v.sh)}
+  bNodes.length=0;
+  for(const v of bStruts.values())bGroup.remove(v);bStruts.clear();
+  for(const d of bDebris)bGroup.remove(d.mesh);bDebris.length=0;
+  ghostSetup();
+  BS=BuildSim.make(bRad(),C.bot);
+  const half=1.9;
+  const a=bAdd(-half,C.bot),b=bAdd(half,C.bot);bLink(a,b);
+  bLeft=BUILD_N;bRunBest=0;bHist.length=0;bCur=0;bShownH=-1;bLastPlace=-9;bDone=false;bDrag=false;bProbe=null;
+  bCX=0;bCY=5;bTop=0;bDist=buildDistFor(12,9);
+  $('again').hidden=true;
+  buildHud();
+}
+function bAdd(x,y){const n=BS.add(x,y);n.v=snackMesh();bNodes.push(n);return n}
+function bLink(a,b){const s=BS.link(a,b);const m=forkMesh(1);m.material.transparent=false;bGroup.add(m);s.flip=Math.random()<.5;bStruts.set(s,m);return s}
+function buildHud(){
+  bCur=Math.max(0,Math.round(heightCm()));
+  if(bCur!==bShownH){bShownH=bCur;$('score').innerHTML=`${fmtH(bCur)} <small>tall</small>`}
+  $('stat').textContent=`Best ${bBest?fmtH(bBest):'–'} · ${bLeft} snack${bLeft===1?'':'s'} left`;
+}
+/* how tall it stands now: the top of the highest snack, in cm (25 units = 1 m, so 1 unit = 4 cm) */
+function heightCm(){let t=0;for(const n of BS.nodes)t=Math.max(t,n.y+C.top);return t*4}
+
+/* ---------- input: press, drag to where you want it, let go ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),zPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hitP=new THREE.Vector3();
+function screenToWorld(cx,cy){
+  const R=stage.getBoundingClientRect();
+  /* on a touch screen the snack sits a little above the finger, so you can see where it goes */
+  ndc.set((cx-R.left)/R.width*2-1,-((cy-R.top-(bTouch?70:0))/R.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  return ray.ray.intersectPlane(zPlane,hitP)?{x:hitP.x,y:hitP.y}:null;
+}
+function bDown(e){
+  if(bDone||bLeft<=0||bDrag)return;
+  bDrag=true;bDragId=e.pointerId;bTouch=e.pointerType==='touch'||e.pointerType==='pen';
+  bDragX=e.clientX;bDragY=e.clientY;
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  buzz(8);
+}
+function bMove(e){if(bDrag&&e.pointerId===bDragId){bDragX=e.clientX;bDragY=e.clientY}}
+function bUp(e){
+  if(!bDrag||(e&&bDragId!=null&&e.pointerId!==bDragId))return;
+  bDrag=false;
+  const p=bProbe;bProbe=null;hideGhost();
+  if(!p||!p.ok||!e||e.type==='pointercancel'){if(p)tone('sine',220,140,0.12,0.08);return}
+  const n=BS.place(p);if(!n)return;
+  n.v=snackMesh();bNodes.push(n);
+  for(const s of BS.struts)if(!bStruts.has(s)){const m=forkMesh(1);m.material.transparent=false;bGroup.add(m);s.flip=Math.random()<.5;bStruts.set(s,m)}
+  /* a little nudge, like a real hand, so a tower that only balances will show it */
+  n.vx+=(Math.random()-.5)*0.5;
+  bLeft--;bLastPlace=clock;
+  boingNote(BUILD_N-bLeft);thud(4);buzz(12);
+  n.v.g.scale.setScalar(1.25);
+  buildHud();
+}
+function hideGhost(){if(!bGhost)return;bGhost.g.visible=false;for(const f of bGhost.forks)f.visible=false}
+function ghostTick(){
+  if(!bDrag){bProbe=null;return}
+  const w=screenToWorld(bDragX,bDragY);if(!w){hideGhost();return}
+  const p=BS.probe(w.x,Math.max(C.bot,w.y));bProbe=p;
+  bGhost.g.visible=true;bGhost.g.position.set(p.x,p.y,0);
+  const col=p.ok?0xffffff:0xff6b5e;
+  bGhost.body.traverse(o=>{if(o.isMesh)o.material.opacity=p.ok?0.5:0.25});
+  bGhost.forks.forEach((f,i)=>{
+    const o=p.to[i];f.visible=!!o&&p.ok;
+    if(f.visible){f.material.color.set(col);layFork(f,o.x,o.y,p.x,p.y,BS.r,BS.r,false)}
+  });
+}
+
+/* ---------- each frame ---------- */
+function buildStep(dt){
+  const n=Math.max(1,Math.ceil(dt*480)),h=dt/n;
+  for(let i=0;i<n;i++)BS.step(h);
+  /* forks that snapped: crack, and they fly off and drop */
+  while(BS.broken.length){
+    const b=BS.broken.shift(),m=bStruts.get(b.s);bStruts.delete(b.s);
+    if(m){bDebris.push({mesh:m,vx:b.vx+(Math.random()-.5)*4,vy:b.vy+2+Math.random()*3,w:(Math.random()-.5)*14,life:2.2});m.material.transparent=true}
+    tone('square',1400,300,0.05,0.09);tone('sawtooth',420,70,0.18,0.07);buzz(25);
+    if(!reduce)shake=Math.max(shake,0.12);
+    pop('Snap!','#ff9a76');
+  }
+  for(const nd of BS.nodes)if(nd.hit>0){if(nd.hit>8){thud(nd.hit*0.5);puff(nd.x,nd.hit)}nd.hit=0}
+  /* a height counts once it has held up for a second (a little sway is fine, falling isn't):
+     the lowest height of the last second is the one that counts */
+  const now=Math.round(heightCm());bHist.push([clock,now]);
+  while(bHist.length&&clock-bHist[0][0]>1)bHist.shift();
+  if(BS.nodes.length>2&&clock-bLastPlace>=1){
+    let hcm=Infinity;for(const q of bHist)hcm=Math.min(hcm,q[1]);
+    if(hcm>bRunBest){
+      const gain=hcm-bRunBest,was=bRunBest;bRunBest=hcm;
+      earn(gain);ptsPop(`+${gain} cm`,'#ffe27a');
+      const step=25;if(Math.floor(hcm/step)>Math.floor(was/step)&&was>0){pop(fmtH(Math.floor(hcm/step)*step)+'!','#ffd23f');cheer()}
+    }
+  }
+  /* out of snacks: the run ends once it has settled (or a few seconds after the last one) */
+  if(!bDone&&bLeft<=0&&clock-bLastPlace>(BS.still>0.5?1.5:4))buildEnd();
+}
+function buildEnd(){
+  bDone=true;
+  let sub=`best ${bBest?fmtH(bBest):'–'}`,col=null;
+  if(bRunBest>bBest){bBest=bRunBest;try{localStorage.setItem(BUILD_KEY,String(bBest))}catch(e){}sub='New best!';col='#7dff8a';cheer()}
+  jumpResult(fmtH(bRunBest),sub,col);jumpHold=9e9;
+  $('again').hidden=false;buildHud();
+}
+/* a small puff of dust where a snack hits the floor */
+function puff(x,imp){
+  const k=Math.min(10,3+Math.floor(imp/3));
+  for(let j=0;j<k;j++){
+    const p=pool.find(p=>p.life<=0);if(!p)return;
+    p.life=p.max=.4+Math.random()*.3;p.m.material=dustMat;p.m.position.set(x+(Math.random()-.5)*1.2,0.08,(Math.random()-.5)*1.2);
+    const a=Math.random()*TAU,sp=1+Math.random()*2.5;p.v.set(Math.cos(a)*sp,1.5+Math.random()*2,Math.sin(a)*sp);p.m.visible=true;
+  }
+}
+const stressT=new THREE.Color();
+function buildPose(dt){
+  for(const n of BS.nodes){
+    const v=n.v;v.g.position.set(n.x,n.y,0);
+    /* rolls along the floor when it slides, and pops in when it's just been placed */
+    if(n.y<=BS.rf+0.02&&Math.abs(n.vx)>0.05)v.m.rotation.z-=n.vx*dt/BS.r;
+    const s=v.g.scale.x;if(s!==1)v.g.scale.setScalar(s>1.005?1+(s-1)*Math.exp(-dt*14):1);
+    v.sh.position.set(n.x,0.012,0);v.sh.scale.setScalar(2.6*BS.r*(1+n.y*0.03));v.sh.material.opacity=0.42/(1+Math.max(0,n.y-BS.rf)*0.4);
+  }
+  for(const [s,m] of bStruts){
+    layFork(m,s.a.x,s.a.y,s.b.x,s.b.y,BS.r,BS.r,s.flip);
+    /* white when relaxed, orange then red the closer it is to snapping */
+    const k=clamp((Math.abs(s.f)/BuildSim.BREAK-0.35)/0.55,0,1);
+    if(k<0.5)stressT.copy(fWhite).lerp(fHot,k*2);else stressT.copy(fHot).lerp(fRed,k*2-1);
+    m.material.color.copy(stressT);
+  }
+  for(let i=bDebris.length-1;i>=0;i--){
+    const d=bDebris[i],m=d.mesh;d.life-=dt;d.vy-=45*dt;
+    m.position.x+=d.vx*dt;m.position.y+=d.vy*dt;m.rotation.z+=d.w*dt;m.rotation.x+=d.w*0.5*dt;
+    if(m.position.y<0.1){m.position.y=0.1;d.vy*=-0.25;d.vx*=0.6;d.w*=0.5}
+    m.material.opacity=clamp(d.life/0.6,0,1);
+    if(d.life<=0){bGroup.remove(m);bDebris.splice(i,1)}
+  }
+  ghostTick();
+}
+/* camera: looks straight at the structure from a little above, backing off as it grows so the
+   whole thing and some room above it (where the next snack goes) stay in view */
+const bCamDir=new THREE.Vector3(0,0.22,1).normalize();
+function buildDistFor(hw,hh){
+  const vf=THREE.MathUtils.degToRad(camera.fov),t=Math.tan(vf/2);
+  return Math.max(16,hh/t,hw/(t*camera.aspect))*1.08;
+}
+function buildCam(dt){
+  let x0=Infinity,x1=-Infinity,top=0;
+  for(const n of BS.nodes){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);top=Math.max(top,n.y)}
+  /* the view only grows while you're dragging, so the spot under your finger doesn't slide */
+  const room=5.5,tx0=x0-3.2,tx1=x1+3.2,ty1=top+BS.r+room;
+  const cx=(tx0+tx1)/2,cy=ty1/2-0.6,dist=buildDistFor((tx1-tx0)/2,ty1/2+0.6);
+  const k=Math.min(1,dt*(bDrag?0.8:2.5));
+  bCX+=(cx-bCX)*k;bCY+=(cy-bCY)*k;
+  if(!bDrag||dist>bDist)bDist+=(dist-bDist)*k;
+  scene.fog.near=bDist+4;scene.fog.far=bDist+70;
+  skyAt(Math.max(0,bCY-6),bgC).multiplyScalar(0.62);scene.background.copy(bgC);scene.fog.color.copy(bgC);
+  camera.position.set(bCX,bCY,0).addScaledVector(bCamDir,bDist);camera.lookAt(bCX,bCY,0);
+  if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2)}
+  camera.updateMatrixWorld();
+}
+function buildFrame(dt){clock+=dt;buildStep(dt);buildPose(dt);buildCam(dt);buildHud()}
+renderer.domElement.addEventListener('pointermove',bMove);
+addEventListener('pointermove',bMove);
+$('restart').addEventListener('pointerdown',e=>e.stopPropagation());
+$('restart').addEventListener('click',()=>{if(MODE==='build'){buildReset();jumpEl.classList.remove('on');jumpHold=0}});
+$('again').addEventListener('pointerdown',e=>e.stopPropagation());
+$('again').addEventListener('click',()=>{buildReset();jumpEl.classList.remove('on');jumpHold=0;audioInit();BA.sfx&&BA.sfx(1)});
+/* the bouncing snack and its forks only show outside Build */
+function showRig(on){
+  root.visible=on;bigShadow.visible=on;for(const f of forks)f.sh.visible=on;
+  bGroup.visible=!on;for(const n of bNodes)n.v.sh.visible=!on;
+}
+
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){
@@ -1147,6 +1456,7 @@ function frame(now){
   if(paused){last=now;return}
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
+  if(MODE==='build'){buildFrame(dt);updDust(dt);jumpTick(dt);renderer.render(scene,camera);return}
   for(let i=0;i<n;i++)step(h);
   if(charging)chargeT+=dt;
   if(bHold&&!air){bHoldT+=dt;holdBuzz(dt)}
@@ -1162,7 +1472,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 $('share').addEventListener('pointerdown',e=>e.stopPropagation());
 $('share').addEventListener('click',async()=>{
   const url=document.querySelector('link[rel=canonical]').href;
-  const text=MODE==='boing'&&bestChain?`I did ${bestChain} boings in a row in Bouncy Apple. Can you beat me?`:bestScore?`I scored ${bestScore.toLocaleString('en-US')} points in Bouncy Apple. Can you beat me?`:'Tap the apple, land the flip. Bouncy Apple:';
+  const text=MODE==='build'&&bBest?`I built a ${fmtH(bBest)} tower out of snacks and forks in Bouncy Apple. Can you build higher?`:MODE==='boing'&&bestChain?`I did ${bestChain} boings in a row in Bouncy Apple. Can you beat me?`:bestScore?`I scored ${bestScore.toLocaleString('en-US')} points in Bouncy Apple. Can you beat me?`:'Tap the apple, land the flip. Bouncy Apple:';
   if(navigator.share){
     try{await navigator.share({title:'Bouncy Apple',text,url});return}
     catch(e){if(e&&e.name==='AbortError')return}
@@ -1178,7 +1488,9 @@ function resetRun(){
   combo=0;peak=0;streak=0;score=0;shownScore=0;flips=0;taps=0;chain=0;bruiseT=0;tintChar(0);
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
-  h.innerHTML=MODE==='boing'
+  h.innerHTML=MODE==='build'
+    ?`Drag to place a ${C.noun}<small>It sticks to the nearest ones with forks · Make triangles or it falls over<br>Build as tall as you can with ${BUILD_N} · Every centimetre earns a coin</small>`
+    :MODE==='boing'
     ?`Press and let go to boing<small>Hold longer to boing it higher · Tap it in the air to slap it down<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
   coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
@@ -1188,9 +1500,16 @@ function resetPose(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
   bOn=false;bN=0;bHold=false;bSlam=false;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
 }
-BA.enter=(m,k)=>{MODE=m;bMax=1;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
+BA.enter=(m,k)=>{
+  MODE=m;bMax=1;lockDim=false;setChar(k);tintChar(0);
+  showRig(m!=='build');$('restart').hidden=m!=='build';
+  if(m==='build'){resize();buildReset();resetRun();buildHud();buildCam(1);paused=false;return}
+  resetRun();resize();pose();camUpdate(1);paused=false;
+};
 BA.leave=()=>{
   if(bOn)boingResult();
+  if(MODE==='build'){bDrag=false;hideGhost();$('again').hidden=true;jumpHold=0;jumpEl.classList.remove('on')}
+  showRig(true);$('restart').hidden=true;
   MODE='menu';bMax=0.7;resetPose();pose();resize();camUpdate(1);paused=false;
 };
 /* the start screen shows the snack being looked at (dark until it's bought) */
