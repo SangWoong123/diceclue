@@ -146,7 +146,9 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 #again[hidden]{display:none}
 #again:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #8c1a12}
 #again:focus-visible{outline:3px solid #fff6e8;outline-offset:2px}
-#restart[hidden]{display:none}
+#restart[hidden],#view[hidden]{display:none}
+#view{font:700 15px Fredoka,system-ui,sans-serif;letter-spacing:.02em}
+#view.on{background:#ffd23f;color:#2f1b0d}
 #stage.menu-on #again{visibility:hidden}
 #nogl{display:none;max-width:300px;font-size:14px;opacity:.85}
 /* no 3D (or the game is still loading): a plain dark wood backdrop and a drawn snack instead */
@@ -168,6 +170,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
     <div class="btns">
       <button id="home" class="rb" aria-label="Back to start screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
       <button id="restart" class="rb" aria-label="Start building again" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+      <button id="view" class="rb" aria-label="Look around in 3D" aria-pressed="false" hidden>3D</button>
       <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="snd" class="rb" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="xx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
     </div>
@@ -1237,6 +1240,8 @@ const bGroup=new THREE.Group();bGroup.visible=false;scene.add(bGroup);
 let BS=null,bLeft=0,bRunBest=0,bBest=0,bCur=0,bLastPlace=-9,bDone=false,bShownH=-1;
 let bGhost=null,bGhostKey=null,bDrag=false,bDragId=null,bDragX=0,bDragY=0,bTouch=false,bProbe=null;
 let bCX=0,bCY=6,bDist=16,bTop=0;
+/* 3D view: drag turns the camera around the structure; building waits until you switch back */
+let bView3=false,bRot=false,bRotId=null,bRotX=0,bRotY=0,bYaw=0,bPitch=0,bYawT=0,bPitchT=0,bIdle=0;
 const bNodes=[],bStruts=new Map(),bDebris=[],bHist=[];
 try{bBest=+localStorage.getItem(BUILD_KEY)||0}catch(e){}
 const fmtH=cm=>cm<100?`${Math.round(cm)} cm`:`${(cm/100).toFixed(2)} m`;
@@ -1286,6 +1291,7 @@ function buildReset(){
   const a=bAdd(-half,C.bot),b=bAdd(half,C.bot);bLink(a,b);
   bLeft=BUILD_N;bRunBest=0;bHist.length=0;bCur=0;bShownH=-1;bLastPlace=-9;bDone=false;bDrag=false;bProbe=null;
   bCX=0;bCY=5;bTop=0;bDist=buildDistFor(12,9);
+  setView3(false);bYaw=bYawT=0;bPitch=bPitchT=B_PITCH0;
   $('again').hidden=true;
   buildHud();
 }
@@ -1309,14 +1315,28 @@ function screenToWorld(cx,cy){
   return ray.ray.intersectPlane(zPlane,hitP)?{x:hitP.x,y:hitP.y}:null;
 }
 function bDown(e){
-  if(bDone||bLeft<=0||bDrag)return;
+  if(bView3){
+    if(bRot)return;
+    bRot=true;bRotId=e.pointerId;bRotX=e.clientX;bRotY=e.clientY;bIdle=0;
+    try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+  }
+  /* still turning back from the 3D view: wait until it faces you again */
+  if(bDone||bLeft<=0||bDrag||Math.abs(bYaw-bYawT)>0.08)return;
   bDrag=true;bDragId=e.pointerId;bTouch=e.pointerType==='touch'||e.pointerType==='pen';
   bDragX=e.clientX;bDragY=e.clientY;
   try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
   buzz(8);
 }
-function bMove(e){if(bDrag&&e.pointerId===bDragId){bDragX=e.clientX;bDragY=e.clientY}}
+function bMove(e){
+  if(bRot&&e.pointerId===bRotId){
+    bYawT-=(e.clientX-bRotX)*0.009;bPitchT=Math.min(1.25,Math.max(0.02,bPitchT+(e.clientY-bRotY)*0.007));
+    bRotX=e.clientX;bRotY=e.clientY;bIdle=0;return;
+  }
+  if(bDrag&&e.pointerId===bDragId){bDragX=e.clientX;bDragY=e.clientY}
+}
 function bUp(e){
+  if(bRot&&(!e||e.pointerId===bRotId)){bRot=false;bRotId=null;return}
   if(!bDrag||(e&&bDragId!=null&&e.pointerId!==bDragId))return;
   bDrag=false;
   const p=bProbe;bProbe=null;hideGhost();
@@ -1416,7 +1436,8 @@ function buildPose(dt){
 }
 /* camera: looks straight at the structure from a little above, backing off as it grows so the
    whole thing and some room above it (where the next snack goes) stay in view */
-const bCamDir=new THREE.Vector3(0,0.22,1).normalize();
+const bCamDir=new THREE.Vector3(0,0.22,1).normalize(),B_PITCH0=Math.asin(bCamDir.y);
+const bDir=new THREE.Vector3();
 function buildDistFor(hw,hh){
   const vf=THREE.MathUtils.degToRad(camera.fov),t=Math.tan(vf/2);
   return Math.max(16,hh/t,hw/(t*camera.aspect))*1.08;
@@ -1432,7 +1453,13 @@ function buildCam(dt){
   if(!bDrag||dist>bDist)bDist+=(dist-bDist)*k;
   scene.fog.near=bDist+4;scene.fog.far=bDist+70;
   skyAt(Math.max(0,bCY-6),bgC).multiplyScalar(0.62);scene.background.copy(bgC);scene.fog.color.copy(bgC);
-  camera.position.set(bCX,bCY,0).addScaledVector(bCamDir,bDist);camera.lookAt(bCX,bCY,0);
+  /* 3D view: turns slowly by itself when left alone, and follows your finger when you drag */
+  if(bView3&&!bRot){bIdle+=dt;if(bIdle>1.5)bYawT+=dt*0.35}
+  const kr=Math.min(1,dt*(bView3?9:5));
+  bYaw+=(bYawT-bYaw)*kr;bPitch+=(bPitchT-bPitch)*kr;
+  if(!bView3&&Math.abs(bYawT-bYaw)<1e-3){bYaw=bYawT}
+  bDir.set(Math.sin(bYaw)*Math.cos(bPitch),Math.sin(bPitch),Math.cos(bYaw)*Math.cos(bPitch));
+  camera.position.set(bCX,bCY,0).addScaledVector(bDir,bDist*(bView3?1+0.25*Math.sin(bPitch):1));camera.lookAt(bCX,bCY,0);
   if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2)}
   camera.updateMatrixWorld();
 }
@@ -1441,6 +1468,15 @@ renderer.domElement.addEventListener('pointermove',bMove);
 addEventListener('pointermove',bMove);
 $('restart').addEventListener('pointerdown',e=>e.stopPropagation());
 $('restart').addEventListener('click',()=>{if(MODE==='build'){buildReset();jumpEl.classList.remove('on');jumpHold=0}});
+function setView3(on){
+  bView3=on;bRot=false;bIdle=0;
+  const b=$('view');b.classList.toggle('on',on);b.textContent=on?'2D':'3D';
+  b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Back to the building view':'Look around in 3D');
+  if(on){if(bDrag){bDrag=false;bProbe=null;hideGhost()}bPitchT=0.5;bYawT=bYaw+0.6}
+  else{bYawT=Math.round(bYaw/(2*Math.PI))*2*Math.PI;bPitchT=B_PITCH0}
+}
+$('view').addEventListener('pointerdown',e=>e.stopPropagation());
+$('view').addEventListener('click',()=>{if(MODE!=='build')return;setView3(!bView3);if(bView3)toast('Drag to look around · Tap 2D to keep building')});
 $('again').addEventListener('pointerdown',e=>e.stopPropagation());
 $('again').addEventListener('click',()=>{buildReset();jumpEl.classList.remove('on');jumpHold=0;audioInit();BA.sfx&&BA.sfx(1)});
 /* the bouncing snack and its forks only show outside Build */
@@ -1489,7 +1525,7 @@ function resetRun(){
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='build'
-    ?`Drag to place a ${C.noun}<small>It sticks to the nearest ones with forks · Make triangles or it falls over<br>Build as tall as you can with ${BUILD_N} · Every centimetre earns a coin</small>`
+    ?`Drag to place a ${C.noun}<small>It sticks to the nearest ones with forks · Make triangles or it falls over<br>Build as tall as you can with ${BUILD_N} · Every centimetre earns a coin · Tap 3D to look around it</small>`
     :MODE==='boing'
     ?`Press and let go to boing<small>Hold longer to boing it higher · Tap it in the air to slap it down<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
@@ -1502,14 +1538,14 @@ function resetPose(){
 }
 BA.enter=(m,k)=>{
   MODE=m;bMax=1;lockDim=false;setChar(k);tintChar(0);
-  showRig(m!=='build');$('restart').hidden=m!=='build';
+  showRig(m!=='build');$('restart').hidden=$('view').hidden=m!=='build';
   if(m==='build'){resize();buildReset();resetRun();buildHud();buildCam(1);paused=false;return}
   resetRun();resize();pose();camUpdate(1);paused=false;
 };
 BA.leave=()=>{
   if(bOn)boingResult();
-  if(MODE==='build'){bDrag=false;hideGhost();$('again').hidden=true;jumpHold=0;jumpEl.classList.remove('on')}
-  showRig(true);$('restart').hidden=true;
+  if(MODE==='build'){bDrag=false;bRot=false;hideGhost();$('again').hidden=true;jumpHold=0;jumpEl.classList.remove('on')}
+  showRig(true);$('restart').hidden=$('view').hidden=true;if(bView3)setView3(false);
   MODE='menu';bMax=0.7;resetPose();pose();resize();camUpdate(1);paused=false;
 };
 /* the start screen shows the snack being looked at (dark until it's bought) */
