@@ -901,13 +901,17 @@ function addSpin(v,f,d,first){
   lastFlipT=clock;lastFlipD=d;
   return clamp(nv,-SPIN_MAX,SPIN_MAX);
 }
-/* Boing mode: press to squash it, let go to boing it up. The longer you hold, the deeper it
-   squashes and the higher it flies; it comes down bouncing a few times (boing, boing, boing)
-   and settles. Every press is counted with a boing sound and pays a coin. A press while it's
-   in the air counts too: if you're still holding when it lands, it squashes and waits for you.
-   A run ends once it has stood still for a moment; then the count is shown and the best is kept. */
+/* Boing mode, played like the squishy bouncing-apple toy:
+   - press on the floor: it squashes, deeper the longer you hold; let go and it boings up,
+     higher the deeper it was squashed.
+   - press while it's in the air: you slap it back down. Keep holding and it lands into a deep
+     squash that waits for you (the slap's force is saved, so letting go sends it up high);
+     let go before it lands and it smacks the floor and bounces back up, like dribbling a ball.
+   - left alone it comes down bouncing a few times (boing, boing) and settles.
+   Every press is counted with a boing sound and pays a coin. A run ends once it has stood still
+   for a moment; then the count is shown and the best is kept. */
 const B_FULL=0.8;
-let bHoldT=0,bMax=1;
+let bHoldT=0,bMax=1,bSlam=false;
 function boingKick(e){
   if(!bOn){bOn=true;bN=0}
   bLast=clock;
@@ -919,7 +923,8 @@ function boingKick(e){
 function squash(k,e){
   bHold=true;bHoldT=0;bHoldId=e?e.pointerId:null;
   if(e)try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
-  if(air){vc-=2.5*k;return}
+  /* in the air: slap it down, harder the faster it was already moving */
+  if(air){vy=-Math.min(30,Math.max(16,Math.abs(vy)+10)*bMax);bSlam=true;vc-=3*k;vry+=(Math.random()-.5)*2;whoosh();return}
   vc+=(6+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k);
   vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;
 }
@@ -938,9 +943,11 @@ function unsquash(e){
 /* landing in Boing / on the start screen: bounce back up at half the speed until it's small,
    then stop on its forks. Still holding? It lands into a squash and waits. */
 function boingLand(imp){
-  vry*=0.6;rxT=rzT=0;
-  if(bHold){vy=0;air=false;bHoldT=0;vc+=imp*0.4;dust(imp*0.7);thud(imp);return}
-  if(imp>3.2){vy=imp*0.5;dust(imp*0.5);thud(imp*0.7);boingNote(Math.max(1,Math.round(imp/3)));return}
+  vry*=0.6;rxT=rzT=0;const slam=bSlam;bSlam=false;
+  /* still holding: it lands into a squash; a slap's force is kept as a head start on the charge */
+  if(bHold){vy=0;air=false;bHoldT=slam?B_FULL*clamp(imp/30,0,1):0;vc+=imp*0.4;dust(imp*0.7);thud(imp);if(!reduce&&slam)shake=Math.min(0.3,imp*0.012);return}
+  /* a slap that was let go bounces back hard (a dribble); otherwise each bounce is half the last */
+  if(imp>3.2){vy=Math.min(24*bMax,imp*(slam?0.75:0.5));dust(imp*0.5);thud(imp*0.7);boingNote(Math.max(1,Math.round(imp/3)));return}
   vy=0;air=false;bLast=Math.max(bLast,clock);dust(imp*0.4);thud(imp*0.6);
 }
 function boingResult(){
@@ -953,6 +960,8 @@ function boingResult(){
 /* the start screen: tapping the snack squashes it with a boing (no coins there) */
 let menuN=0;
 function menuPoke(e){menuN++;boingNote(menuN);squash(0.9,e)}
+/* a short downward swoosh for a slap */
+const whoosh=()=>tone('sine',520,140,0.12,0.08);
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
@@ -1156,19 +1165,19 @@ $('share').addEventListener('click',async()=>{
 /* ---------- modes ---------- */
 function resetRun(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;x0=z0=0;
-  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;bOn=false;bN=0;bHold=false;
+  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;bOn=false;bN=0;bHold=false;bSlam=false;
   combo=0;peak=0;streak=0;score=0;shownScore=0;flips=0;taps=0;chain=0;bruiseT=0;tintChar(0);
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='boing'
-    ?`Tap to boing<small>Hold longer to squash it deeper and boing it higher.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
+    ?`Press and let go to boing<small>Hold longer to boing it higher · Tap it in the air to slap it down<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
   coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   drawScore();stat();
 }
 function resetPose(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
-  bOn=false;bN=0;bHold=false;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
+  bOn=false;bN=0;bHold=false;bSlam=false;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
 }
 BA.enter=(m,k)=>{MODE=m;bMax=1;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
 BA.leave=()=>{
