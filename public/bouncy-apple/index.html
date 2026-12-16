@@ -924,8 +924,8 @@ function squash(k,e){
   bHold=true;bHoldT=0;bHoldId=e?e.pointerId:null;
   if(e)try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
   /* in the air: slap it down, harder the faster it was already moving */
-  if(air){vy=-Math.min(30,Math.max(16,Math.abs(vy)+10)*bMax);bSlam=true;vc-=3*k;vry+=(Math.random()-.5)*2;whoosh();return}
-  vc+=(6+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k);
+  if(air){vy=-Math.min(30,Math.max(16,Math.abs(vy)+10)*bMax);bSlam=true;vc-=3*k;vry+=(Math.random()-.5)*2;whoosh();buzz(10);return}
+  vc+=(6+Math.random()*2)*k;dust(4*k);buzz(14);buzzT=0.15;if(!reduce)shake=Math.max(shake,0.04*k);
   vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;
 }
 const holdAmt=()=>clamp(bHoldT/B_FULL,0,1);
@@ -935,7 +935,7 @@ function unsquash(e){
   bHold=false;bLast=Math.max(bLast,clock);
   if(air)return;
   const a=holdAmt();
-  vy=(7+15*a)*bMax;air=true;recover=false;jumpDone=true;
+  vy=(7+15*a)*bMax;air=true;recover=false;jumpDone=true;buzz(Math.round(10+15*a));
   vc-=10+8*a;
   vry+=(Math.random()<.5?-1:1)*(1+Math.random()*2+3*a);vrx+=(Math.random()-.5)*(1+2*a);vrz+=(Math.random()-.5)*(1+2*a);
   if(a>0.6)tone('sawtooth',90,420,0.25,0.05*a);
@@ -945,10 +945,10 @@ function unsquash(e){
 function boingLand(imp){
   vry*=0.6;rxT=rzT=0;const slam=bSlam;bSlam=false;
   /* still holding: it lands into a squash; a slap's force is kept as a head start on the charge */
-  if(bHold){vy=0;air=false;bHoldT=slam?B_FULL*clamp(imp/30,0,1):0;vc+=imp*0.4;dust(imp*0.7);thud(imp);if(!reduce&&slam)shake=Math.min(0.3,imp*0.012);return}
+  if(bHold){vy=0;air=false;bHoldT=slam?B_FULL*clamp(imp/30,0,1):0;vc+=imp*0.4;dust(imp*0.7);thud(imp);if(!reduce&&slam)shake=Math.min(0.3,imp*0.012);buzz(Math.min(35,Math.round(imp)));buzzT=0.15;return}
   /* a slap that was let go bounces back hard (a dribble); otherwise each bounce is half the last */
-  if(imp>3.2){vy=Math.min(24*bMax,imp*(slam?0.75:0.5));dust(imp*0.5);thud(imp*0.7);boingNote(Math.max(1,Math.round(imp/3)));return}
-  vy=0;air=false;bLast=Math.max(bLast,clock);dust(imp*0.4);thud(imp*0.6);
+  if(imp>3.2){vy=Math.min(24*bMax,imp*(slam?0.75:0.5));dust(imp*0.5);thud(imp*0.7);boingNote(Math.max(1,Math.round(imp/3)));buzz(Math.min(25,Math.round(imp)));return}
+  vy=0;air=false;bLast=Math.max(bLast,clock);dust(imp*0.4);thud(imp*0.6);buzz(8);
 }
 function boingResult(){
   const n=bN;bOn=false;
@@ -962,6 +962,12 @@ let menuN=0;
 function menuPoke(e){menuN++;boingNote(menuN);squash(0.9,e)}
 /* a short downward swoosh for a slap */
 const whoosh=()=>tone('sine',520,140,0.12,0.08);
+/* phones: a light vibration on each press, a soft buzz that quickens while it's held, and a
+   tap on each landing. Only where the browser supports it (Android Chrome; iPhone Safari has no
+   vibration), and never when sound is off. */
+function buzz(ms){if(!muted&&navigator.vibrate)try{navigator.vibrate(ms)}catch(_){}}
+let buzzT=0;
+function holdBuzz(dt){buzzT-=dt;if(buzzT<=0){const a=holdAmt();buzz(Math.round(6+8*a));buzzT=0.22-0.12*a}}
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
@@ -1044,6 +1050,9 @@ function pose(){
   apple.position.y=ay;apple.scale.set(sx,sy,sx);
   /* full charge: the apple trembles */
   const ch=chargeAmt();apple.position.x=ch>=1&&!reduce?(Math.random()-.5)*0.05:0;
+  /* Boing: held down, it trembles, harder the longer it's held */
+  apple.position.z=0;
+  if(bHold&&!air&&!reduce){const a=0.012+0.05*holdAmt();apple.position.x=(Math.random()-.5)*a;apple.position.z=(Math.random()-.5)*a}
   placeForks(ay,sx,sy);
   if(C.wob)C.wob.rotation.x=clamp(vc*0.06,-0.6,0.6);
   root.position.y=py+PIV;root.rotation.set(rx,ry,rz);
@@ -1140,7 +1149,7 @@ function frame(now){
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
   for(let i=0;i<n;i++)step(h);
   if(charging)chargeT+=dt;
-  if(bHold&&!air)bHoldT+=dt;
+  if(bHold&&!air){bHoldT+=dt;holdBuzz(dt)}
   if(bruiseT>0){bruiseT=Math.max(0,bruiseT-dt*0.7);tintChar(bruiseT)}
   pose();updDust(dt);camUpdate(dt);scoreTick(dt);jumpTick(dt);
   renderer.render(scene,camera);
