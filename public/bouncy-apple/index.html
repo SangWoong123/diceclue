@@ -8,8 +8,8 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: one tap hops it once, then keep tapping fast to squash it on the spot with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
-<meta name="description" content="Bouncy Apple: a snack on fork legs. Tap it and squash it, boing after boing, in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: press to squash the snack and let go to boing it up, higher the longer you hold, and it bounces a few times as it lands, with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="description" content="Bouncy Apple: a snack on fork legs. Squash it and boing it up, bounce after bounce, in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
 <!-- ===== URLs: if the game moves to another path, change these 5 lines ===== -->
@@ -175,7 +175,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
     <div class="mid"><button id="mascot" aria-label="Boing!"></button></div>
     <div class="mbot">
     <div class="modes">
-      <button class="mbtn" data-mode="boing">BOING<small>Tap fast, squash it, boing boing</small></button>
+      <button class="mbtn" data-mode="boing">BOING<small>Squash it, let go, boing boing</small></button>
       <button class="mbtn" data-mode="go-up">GO UP<small>Jump, flip and land it for points</small></button>
     </div>
     <div class="picker">
@@ -786,7 +786,7 @@ function land(v){
   if(!reduce)shake=Math.min(0.3,imp*0.016);
   const onApple=restX!==0||restZ!==0;
   /* Boing and the start screen: it comes straight down on its forks and stays down */
-  if(MODE!=='go-up'){vy=0;air=false;recover=false;jumpDone=true;rxT=rzT=0;bLast=Math.max(bLast,clock);dust(imp*0.7);thud(imp);return}
+  if(MODE!=='go-up'){recover=false;jumpDone=true;boingLand(imp);return}
   if(jumpDone){thud(imp*0.6);settle(imp,onApple);return}  /* settling bounce, already scored */
   jumpDone=true;
   const dX=rx-x0,dZ=rz-z0;
@@ -817,7 +817,7 @@ function step(dt){
     if(py>peak)peak=py;
     if(py<=0&&vy<0)land(vy);
   }
-  const target=air?-0.25:bHold?1.15:chargeAmt()*1.1;
+  const target=air?-0.25:bHold?0.55+0.75*holdAmt():chargeAmt()*1.1;
   vc+=(-KC*(comp-target)-DC*vc)*dt;comp+=vc*dt;
   if(comp>1.35){comp=1.35;if(vc>0)vc*=-0.3}
   const cMin=MODE==='go-up'?-0.45:-0.8;
@@ -901,34 +901,47 @@ function addSpin(v,f,d,first){
   lastFlipT=clock;lastFlipD=d;
   return clamp(nv,-SPIN_MAX,SPIN_MAX);
 }
-/* Boing mode: the first tap of a run hops it up once, and it comes straight back down.
-   Every tap after that, while you keep tapping, squashes it on the spot without leaving the
-   floor, with a boing each time. Each boing is counted and pays a coin. A run ends once it
-   has stood still for a moment; then the count is shown and the best is kept. */
+/* Boing mode: press to squash it, let go to boing it up. The longer you hold, the deeper it
+   squashes and the higher it flies; it comes down bouncing a few times (boing, boing, boing)
+   and settles. Every press is counted with a boing sound and pays a coin. A press while it's
+   in the air counts too: if you're still holding when it lands, it squashes and waits for you.
+   A run ends once it has stood still for a moment; then the count is shown and the best is kept. */
+const B_FULL=0.8;
+let bHoldT=0,bMax=1;
 function boingKick(e){
-  const start=!bOn;bLast=clock;
-  if(start){bOn=true;bN=0}
+  if(!bOn){bOn=true;bN=0}
+  bLast=clock;
   bN++;taps++;score++;totalBoings++;bumpScore(true);boingNote(bN);earn(1);
-  if(start&&!air){vy=10.5;air=true;recover=false;jumpDone=true;vc-=4.5}
-  else squash(1,e);
+  squash(1,e);
   if(bN%10===0){pop(`${bN} boings!`,'#ffd23f');cheer()}
 }
-/* a press on the ground squashes it down and holds it there while the finger stays down;
-   letting go springs it back up into a big stretch, with a little wobble.
-   In the air the tap only stretches it a little. */
+/* press: squash down (deeper the longer it's held) until the finger lifts */
 function squash(k,e){
-  if(air){vc-=2.5*k;return}
-  vc+=(12+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k);
-  vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;vrx+=(Math.random()-.5)*1.2*k;vrz+=(Math.random()-.5)*1.2*k;
-  bHold=true;bHoldId=e?e.pointerId:null;
+  bHold=true;bHoldT=0;bHoldId=e?e.pointerId:null;
   if(e)try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  if(air){vc-=2.5*k;return}
+  vc+=(6+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k);
+  vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;
 }
+const holdAmt=()=>clamp(bHoldT/B_FULL,0,1);
+/* let go: up it goes, as high as the squash was deep (a quick tap is a small hop) */
 function unsquash(e){
   if(!bHold||(e&&bHoldId!=null&&e.pointerId!==bHoldId))return;
   bHold=false;bLast=Math.max(bLast,clock);
-  /* the spring back overshoots into a tall stretch; a longer squash pushes back harder */
-  vc-=12+6*clamp(comp,0,1.2);
-  vry+=(Math.random()-.5)*1.5;
+  if(air)return;
+  const a=holdAmt();
+  vy=(7+15*a)*bMax;air=true;recover=false;jumpDone=true;
+  vc-=10+8*a;
+  vry+=(Math.random()<.5?-1:1)*(1+Math.random()*2+3*a);vrx+=(Math.random()-.5)*(1+2*a);vrz+=(Math.random()-.5)*(1+2*a);
+  if(a>0.6)tone('sawtooth',90,420,0.25,0.05*a);
+}
+/* landing in Boing / on the start screen: bounce back up at half the speed until it's small,
+   then stop on its forks. Still holding? It lands into a squash and waits. */
+function boingLand(imp){
+  vry*=0.6;rxT=rzT=0;
+  if(bHold){vy=0;air=false;bHoldT=0;vc+=imp*0.4;dust(imp*0.7);thud(imp);return}
+  if(imp>3.2){vy=imp*0.5;dust(imp*0.5);thud(imp*0.7);boingNote(Math.max(1,Math.round(imp/3)));return}
+  vy=0;air=false;bLast=Math.max(bLast,clock);dust(imp*0.4);thud(imp*0.6);
 }
 function boingResult(){
   const n=bN;bOn=false;
@@ -1118,6 +1131,7 @@ function frame(now){
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
   for(let i=0;i<n;i++)step(h);
   if(charging)chargeT+=dt;
+  if(bHold&&!air)bHoldT+=dt;
   if(bruiseT>0){bruiseT=Math.max(0,bruiseT-dt*0.7);tintChar(bruiseT)}
   pose();updDust(dt);camUpdate(dt);scoreTick(dt);jumpTick(dt);
   renderer.render(scene,camera);
@@ -1147,7 +1161,7 @@ function resetRun(){
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='boing'
-    ?`Tap to boing<small>Keep tapping to squash it on the spot, boing after boing.<br>Hold to keep it squashed, let go to spring it up.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
+    ?`Tap to boing<small>Hold longer to squash it deeper and boing it higher.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
   coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   drawScore();stat();
@@ -1156,10 +1170,10 @@ function resetPose(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
   bOn=false;bN=0;bHold=false;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
 }
-BA.enter=(m,k)=>{MODE=m;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
+BA.enter=(m,k)=>{MODE=m;bMax=1;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
 BA.leave=()=>{
   if(bOn)boingResult();
-  MODE='menu';resetPose();pose();resize();camUpdate(1);paused=false;
+  MODE='menu';bMax=0.7;resetPose();pose();resize();camUpdate(1);paused=false;
 };
 /* the start screen shows the snack being looked at (dark until it's bought) */
 BA.preview=(k,locked)=>{setChar(k);lockDim=!!locked;tintChar(0)};
