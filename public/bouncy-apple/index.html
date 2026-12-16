@@ -133,6 +133,21 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 .pick svg{width:100%;height:100%;display:block}
 .pick[aria-pressed=true]{border-color:#5a250a;background:#fff4c4;transform:translateY(-3px);box-shadow:0 3px 0 #5a250a}
 #pickname{font-size:15px;font-weight:700;color:#5a250a;min-height:18px}
+#wallet{position:absolute!important;top:12px;right:12px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(90,37,10,.78);color:#ffe27a;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:2}
+.coin{width:22px;height:22px;flex:none;vertical-align:-5px}
+.pick{position:relative}
+.pick .tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:1px 6px 1px 3px;border-radius:999px;background:#5a250a;color:#ffe27a;font-size:11px;font-weight:700;white-space:nowrap;line-height:15px}
+.pick .tag .coin{width:12px;height:12px;vertical-align:0}
+.pick.locked svg:not(.coin){filter:grayscale(1) brightness(1.15);opacity:.5}
+.picks{row-gap:16px}
+#mascot.locked svg{filter:grayscale(1) brightness(1.15) drop-shadow(0 6px 0 rgba(60,30,0,.18));opacity:.6}
+.buyrow{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;flex-wrap:wrap}
+#buy{font:700 17px Fredoka,system-ui,sans-serif;color:#fff8e6;padding:8px 18px;border-radius:999px;border:3px solid #5a250a;background:linear-gradient(#8fe06a,#4fae3a);box-shadow:0 4px 0 #5a250a;cursor:pointer;display:flex;align-items:center;gap:6px}
+#buy[hidden]{display:none}
+#buy:disabled{background:#c9b9a8;cursor:default;opacity:.8}
+#buy:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#coins{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:700;margin-top:6px;color:#ffe27a;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(60,20,0,.8);transform-origin:left center}
+#coins.up{animation:bump .3s ease-out}
 #nogl{display:none;max-width:300px;font-size:14px;color:#5a250a}
 @media(max-height:560px){#menu{gap:8px}.ttl span{font-size:34px}.ttl span+span{font-size:40px}#mascot{width:56px}.mbtn{font-size:22px}.pick{width:42px;height:42px;padding:4px}}
 @media(prefers-reduced-motion:reduce){#mascot,.cloud{animation:none}}
@@ -146,7 +161,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 <main id="stage" aria-label="Bouncy Apple game">
   <div id="vig"></div>
   <div id="hud">
-    <div><h1>Bouncy Apple</h1><div id="score" aria-label="Score">0 <small>pts</small></div><div id="stat">Best 0 · Flips 0</div></div>
+    <div><h1>Bouncy Apple</h1><div id="score" aria-label="Score">0 <small>pts</small></div><div id="stat">Best 0 · Flips 0</div><div id="coins" aria-label="Coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg><span>0</span></div></div>
     <div class="btns">
       <button id="home" class="rb" aria-label="Back to start screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
       <button id="share" class="rb" aria-label="Share this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
@@ -166,6 +181,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
       <div class="cloud" style="top:40%;animation-duration:80s;animation-delay:-5s"></div>
       <svg viewBox="0 0 400 120" preserveAspectRatio="none" style="bottom:0;height:34%"><path d="M0 52C60 20 120 22 180 44s130 20 220-14v90H0z" fill="#9fd66a"/><path d="M0 80c70-30 150-34 230-8s120 6 170-12v60H0z" fill="#7cc150"/><path d="M0 104c90-18 190-20 280-4 50 9 90 4 120-4v24H0z" fill="#5aa63c"/></svg>
     </div>
+    <div id="wallet" aria-label="Coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg><b id="coinN">0</b></div>
     <h1 class="ttl"><span>Bouncy</span><span>Apple</span></h1>
     <button id="mascot" aria-label="Boing!"></button>
     <div class="modes">
@@ -182,7 +198,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
       <button class="pick" data-char="pineapple" aria-pressed="false" aria-label="Pineapple" title="Pineapple"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 24l-5-12 4 4 1-12 2 12 4-4-5 12zM32 25l-11-9 3 6-8-2 9 7zm0 0l11-9-3 6 8-2-9 7z" fill="#3f8f3a"/><ellipse cx="32" cy="42" rx="15" ry="19" fill="#e6a53a"/><g stroke="#8a5a1c" stroke-width="2" fill="none"><path d="M19 32l20 22M21 27l25 26M27 24l20 20M17 40l13 15M45 32L25 54M43 27L18 53M37 24L17 44M47 40L34 55"/></g><path d="M23 34c-2 4-2 9 0 13" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
       <button class="pick" data-char="durian" aria-pressed="false" aria-label="Durian" title="Durian"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#7a7628"><path d="M32 6l4 9h-8zM32 62l4-9h-8zM6 36l9-4v8zM58 36l-9-4v8zM13 15l9 4-5 5zM51 15l-9 4 5 5zM13 57l4-9 5 5zM51 57l-4-9-5 5z"/></g><circle cx="32" cy="36" r="22" fill="#9a9a3a"/><g fill="#7a7628"><path d="M24 25l3-6 3 6zM36 25l3-6 3 6zM18 36l3-6 3 6zM30 36l3-6 3 6zM42 36l3-6 3 6zM24 47l3-6 3 6zM36 47l3-6 3 6z"/></g><path d="M32 14v-6" stroke="#5a3a1c" stroke-width="4" stroke-linecap="round"/></svg></button>
       </div>
-      <div id="pickname" aria-live="polite"></div>
+      <div class="buyrow"><span id="pickname" aria-live="polite"></span><button id="buy" hidden></button></div>
     </div>
     <p id="nogl">This browser can't draw the 3D game. Try another browser or turn on hardware acceleration.</p>
   </section>
@@ -212,17 +228,60 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
    #boing and #go-up in the address open a mode; no hash shows the start screen. */
 window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false};
 {
+  /* game money: one coin wallet for every mode, kept in this browser.
+     Boing pays 1 coin per boing, Go Up pays from its points. Coins buy the other snacks;
+     the apple is free. */
   const NAMES={apple:'Apple',hotdog:'Hotdog',pear:'Pear',watermelon:'Watermelon',pineapple:'Pineapple',durian:'Durian'};
-  const KEY='bouncy-apple:snack',menu=document.getElementById('menu'),mascot=document.getElementById('mascot');
+  const PRICE={apple:0,hotdog:500,pear:1500,watermelon:3000,pineapple:5000,durian:10000};
+  const KEY='bouncy-apple:snack',COINS_KEY='bouncy-apple:coins',OWN_KEY='bouncy-apple:owned';
+  const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg>';
+  const $=id=>document.getElementById(id),menu=$('menu'),mascot=$('mascot'),buy=$('buy');
   const picks=[...document.querySelectorAll('.pick')];
-  function pick(k){
-    BA.char=k;try{localStorage.setItem(KEY,k)}catch(e){}
-    for(const b of picks)b.setAttribute('aria-pressed',String(b.dataset.char===k));
-    mascot.innerHTML=picks.find(b=>b.dataset.char===k).innerHTML;
-    document.getElementById('pickname').textContent=NAMES[k];
+  const fmt=n=>Math.floor(n).toLocaleString('en-US');
+  let owned=['apple'];
+  try{BA.coins=Math.max(0,+localStorage.getItem(COINS_KEY)||0);const o=JSON.parse(localStorage.getItem(OWN_KEY)||'[]');if(Array.isArray(o))owned=['apple',...o.filter(k=>NAMES[k]&&k!=='apple')]}catch(e){BA.coins=0}
+  BA.owns=k=>owned.includes(k);
+  let saveT=0;
+  function save(){clearTimeout(saveT);saveT=0;try{localStorage.setItem(COINS_KEY,String(BA.coins));localStorage.setItem(OWN_KEY,JSON.stringify(owned))}catch(e){}}
+  /* earning saves at most twice a second (a fast Boing run taps a lot) and when the page is hidden */
+  BA.addCoins=n=>{if(!(n>0))return;BA.coins+=n;if(!saveT)saveT=setTimeout(save,500)};
+  addEventListener('pagehide',save);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+  let viewing='apple';
+  function draw(){
+    $('coinN').textContent=fmt(BA.coins);
+    for(const b of picks){
+      const k=b.dataset.char,own=BA.owns(k);
+      b.classList.toggle('locked',!own);
+      b.setAttribute('aria-pressed',String(k===viewing));
+      b.setAttribute('aria-label',own?NAMES[k]:`${NAMES[k]}, locked, ${fmt(PRICE[k])} coins`);
+      let t=b.querySelector('.tag');
+      if(own){if(t)t.remove()}
+      else{if(!t){t=document.createElement('span');t.className='tag';b.append(t)}t.innerHTML=COIN+fmt(PRICE[k])}
+    }
+    const own=BA.owns(viewing);
+    mascot.innerHTML=picks.find(b=>b.dataset.char===viewing).querySelector('svg').outerHTML;
+    mascot.classList.toggle('locked',!own);
+    if(own){$('pickname').textContent=NAMES[viewing];buy.hidden=true}
+    else{
+      const need=PRICE[viewing]-BA.coins;
+      $('pickname').textContent=need>0?`${NAMES[viewing]}: ${fmt(need)} more coins to go`:NAMES[viewing];
+      buy.hidden=false;buy.disabled=need>0;buy.innerHTML=`Buy ${COIN}${fmt(PRICE[viewing])}`;
+    }
   }
-  let k0='apple';try{const v=localStorage.getItem(KEY);if(NAMES[v])k0=v}catch(e){}
+  function pick(k){
+    viewing=k;
+    if(BA.owns(k)){BA.char=k;try{localStorage.setItem(KEY,k)}catch(e){}}
+    draw();
+  }
+  buy.addEventListener('click',()=>{
+    const k=viewing,p=PRICE[k];
+    if(BA.owns(k)||BA.coins<p)return;
+    BA.coins-=p;owned.push(k);save();pick(k);BA.sfx&&BA.sfx(5);
+  });
+  let k0='apple';try{const v=localStorage.getItem(KEY);if(NAMES[v]&&BA.owns(v))k0=v}catch(e){}
   pick(k0);
+  BA.drawMenu=()=>{if(!BA.owns(viewing))viewing=BA.char;draw()};
   for(const b of picks)b.addEventListener('click',()=>{pick(b.dataset.char);BA.sfx&&BA.sfx(1)});
   mascot.addEventListener('click',()=>{mascot.style.animation='none';void mascot.offsetWidth;mascot.style.animation='';BA.sfx&&BA.sfx(3)});
   for(const b of document.querySelectorAll('.mbtn'))b.addEventListener('click',()=>{BA.audio&&BA.audio();location.hash=b.dataset.mode});
@@ -230,7 +289,7 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false};
     const h=location.hash.slice(1),m=(h==='boing'||h==='go-up')&&!BA.noGL?h:null;
     BA.mode=m;menu.hidden=!!m;
     document.getElementById('nogl').style.display=BA.noGL?'block':'none';
-    if(m){BA.enter&&BA.enter(m,BA.char)}else{BA.leave&&BA.leave()}
+    if(m){BA.enter&&BA.enter(m,BA.char)}else{BA.leave&&BA.leave();BA.drawMenu()}
   };
   BA.home=function(){history.pushState(null,'',location.pathname+location.search);BA.route()};
   addEventListener('hashchange',BA.route);
@@ -662,8 +721,16 @@ const BEST_KEY='bouncy-apple:best-score';
 try{bestScore=+localStorage.getItem(BEST_KEY)||0}catch(e){}
 /* Boing mode records: most boings in a row, and the highest it got (in cm) */
 const BOING_KEY='bouncy-apple:best-boing',HIGH_KEY='bouncy-apple:best-boing-height';
-let bestChain=0,bestHigh=0;
-try{bestChain=+localStorage.getItem(BOING_KEY)||0;bestHigh=+localStorage.getItem(HIGH_KEY)||0}catch(e){}
+const TOTAL_KEY='bouncy-apple:total-boings';
+let bestChain=0,bestHigh=0,totalBoings=0;
+try{bestChain=+localStorage.getItem(BOING_KEY)||0;bestHigh=+localStorage.getItem(HIGH_KEY)||0;totalBoings=+localStorage.getItem(TOTAL_KEY)||0}catch(e){}
+/* coins (the wallet lives with the start screen, in BA): Boing pays 1 per boing,
+   Go Up pays 1 coin per 50 points of a landed trick (at least 1) */
+const coinsEl=$('coins'),coinsN=coinsEl.querySelector('span');
+function earn(n){
+  BA.addCoins(n);coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
+  coinsEl.classList.remove('up');void coinsEl.offsetWidth;coinsEl.classList.add('up');
+}
 const fmtM=cm=>cm<100?Math.round(cm)+' cm':(cm/100).toFixed(cm<1000?2:1)+' m';
 const appleNdc=new THREE.Vector3(),appleTop=new THREE.Vector3(),apC=new THREE.Vector3();
 let aSX=SW()/2,aSY=SH()/2,aSR=60;
@@ -691,7 +758,7 @@ function trick(nx,nz,dX,t){
     flips+=n;streak++;
     const mult=Math.min(3,1+0.25*(streak-1));
     const pts=Math.round((100*n*(n+1)/2+cm)*gm*mult);
-    addScore(pts);pop(flipName(n,nx,nz,dX),'#ffd23f');
+    addScore(pts);earn(Math.max(1,Math.round(pts/50)));pop(flipName(n,nx,nz,dX),'#ffd23f');
     jumpResult(`+${pts}`,grade+(mult>1?`  ×${mult} streak`:''),col);
     if(gm>=1)cheer();
   }else jumpResult('+0','',null);
@@ -769,7 +836,7 @@ function scoreTick(dt){
   shownScore=Math.abs(st)>=Math.abs(d)?score:shownScore+st;drawScore();
 }
 function bumpScore(up){const el=$('score');el.classList.remove('up','down');void el.offsetWidth;el.classList.add(up?'up':'down')}
-const stat=()=>{$('stat').textContent=MODE==='boing'?`Best ${bestChain} in a row · Highest ${fmtM(bestHigh)}`:`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
+const stat=()=>{$('stat').textContent=MODE==='boing'?`Best ${bestChain} in a row · ${totalBoings.toLocaleString('en-US')} boings in all`:`Best ${bestScore.toLocaleString('en-US')} · Flips ${flips}`};
 drawScore();
 /* this jump's points, shown big in the upper middle from take-off: they count up as each flip
    comes round (what a clean landing would pay, before the landing grade), then show the graded
@@ -843,13 +910,14 @@ function boingKick(){
   vy=!air?12.5:Math.min(26,Math.max(vy,0)*0.3+11+0.25*Math.min(combo,24));
   air=true;recover=false;combo++;taps++;vc-=4.5;
   vry+=(Math.random()<.5?-1:1)*(1.5+Math.random()*2.5);vrx+=(Math.random()-.5)*1.6;vrz+=(Math.random()-.5)*1.6;
-  score++;bumpScore(true);boingNote(combo);
+  score++;totalBoings++;bumpScore(true);boingNote(combo);earn(1);
   if(combo%10===0){pop(`${combo} boings!`,'#ffd23f');cheer()}
 }
 function boingResult(){
   const n=combo,cm=Math.round(peak*4);
   let sub=`${n===1?'boing':'boings'} · ${fmtM(cm)} high`;
   if(cm>bestHigh){bestHigh=cm;try{localStorage.setItem(HIGH_KEY,String(cm))}catch(e){}}
+  try{localStorage.setItem(TOTAL_KEY,String(totalBoings))}catch(e){}
   if(n>bestChain){bestChain=n;try{localStorage.setItem(BOING_KEY,String(n))}catch(e){}if(n>=5){sub='New best!';cheer()}}
   jumpResult(String(n),sub,n>=bestChain&&n>=5?'#7dff8a':null);stat();
 }
@@ -1037,8 +1105,9 @@ function resetRun(){
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='boing'
-    ?`Tap to boing<small>Keep tapping while it's in the air to bounce it again.<br>How many boings in a row can you do?</small>`
-    :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun}</small>`;
+    ?`Tap to boing<small>Keep tapping while it's in the air to bounce it again.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
+    :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
+  coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   drawScore();stat();
 }
 BA.enter=(m,k)=>{MODE=m;setChar(k);resetRun();pose();camUpdate(1);paused=false};
