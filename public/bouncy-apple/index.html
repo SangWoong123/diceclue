@@ -8,8 +8,8 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen with a sky and hills lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: tap to bounce it straight up and keep tapping while it is in the air to bounce it again, counting boings in a row. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
-<meta name="description" content="Bouncy Apple: a snack on fork legs. Boing it up again and again in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: one tap hops it once, then keep tapping fast to squash it on the spot with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="description" content="Bouncy Apple: a snack on fork legs. Tap it and squash it, boing after boing, in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
 <!-- ===== URLs: if the game moves to another path, change these 5 lines ===== -->
@@ -22,7 +22,7 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DiceClue">
 <meta property="og:title" content="Bouncy Apple: boing it, flip it, land it">
-<meta property="og:description" content="A snack on fork legs. Boing it up again and again, or flip it and land on the forks. Apple, hotdog, watermelon, durian and more.">
+<meta property="og:description" content="A snack on fork legs. Boing it again and again, or flip it and land on the forks. Apple, hotdog, watermelon, durian and more.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A low-poly apple standing on white plastic forks on a wooden floor">
@@ -98,59 +98,55 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 @media(max-height:520px){.ad-unit{width:320px;height:50px}}
 .ad-ph{display:grid;place-items:center;border:1px dashed rgba(255,246,232,.35);border-radius:4px;font-size:13px;opacity:.6}
 
-/* ===== start screen: sky, hills, title, two mode buttons and the snack picker =====
-   It covers only the play area; the top bar, links and the ad stay where they are. */
-#menu{position:absolute;inset:0;z-index:5;overflow:hidden auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:16px 14px 20px;text-align:center;color:#fff8e6;
-  background:linear-gradient(#7fd0f2 0%,#b6e6f6 52%,#e9f6e8 72%,#e9f6e8 100%)}
+/* ===== start screen: drawn over the live 3D scene (the wooden floor, the warm wall and the
+   chosen snack standing in the middle), in the game's own colours. It covers only the play area;
+   the top bar, links and the ad stay where they are. Taps on the snack go through to the game. */
+#menu{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:clamp(14px,3vh,28px) 14px clamp(12px,2.4vh,22px);text-align:center;color:#fff6e8;pointer-events:none;
+  background:linear-gradient(rgba(30,14,4,.7) 0%,rgba(30,14,4,.18) 24%,rgba(30,14,4,0) 36%,rgba(30,14,4,0) 50%,rgba(30,14,4,.5) 64%,rgba(30,14,4,.86) 100%)}
 #menu[hidden]{display:none}
-#menu .scene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#menu .scene svg{position:absolute;left:0;width:100%}
-#menu .sun{position:absolute;right:12%;top:7%;width:clamp(70px,16vmin,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7b8 0 48%,rgba(255,240,150,.55) 49% 62%,rgba(255,240,150,0) 63%)}
-.cloud{position:absolute;height:clamp(26px,6vmin,44px);aspect-ratio:3.2;background:#fff;border-radius:999px;box-shadow:0 5px 0 #d6eef8;animation:drift 60s linear infinite}
-.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.cloud::before{width:42%;aspect-ratio:1;left:16%;bottom:35%}
-.cloud::after{width:30%;aspect-ratio:1;left:50%;bottom:45%}
-@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
-#menu>*:not(.scene){position:relative}
-.ttl{font-weight:700;line-height:.92;letter-spacing:.02em;color:#ffeaa6;text-transform:uppercase;
-  text-shadow:3px 0 0 #5a250a,-3px 0 0 #5a250a,0 3px 0 #5a250a,0 -3px 0 #5a250a,2px 2px 0 #5a250a,-2px 2px 0 #5a250a,2px -2px 0 #5a250a,-2px -2px 0 #5a250a,0 8px 0 #5a250a,0 10px 12px rgba(60,30,0,.25)}
-.ttl span{display:block;font-size:clamp(40px,13vmin,86px)}
-.ttl span+span{color:#ff7a5c;font-size:clamp(48px,15.5vmin,104px)}
-#mascot{width:clamp(74px,17vmin,120px);aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;animation:hop 1.1s cubic-bezier(.3,0,.5,1) infinite}
-#mascot svg{width:100%;height:100%;filter:drop-shadow(0 6px 0 rgba(60,30,0,.18))}
+#menu button{pointer-events:auto}
+#stage.menu-on #hud,#stage.menu-on #hint,#stage.menu-on #jump,#stage.menu-on #combo,#stage.menu-on #pts{visibility:hidden}
+.mtop{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ttl{font-weight:700;line-height:.95;font-size:clamp(38px,10.5vmin,68px);text-shadow:0 4px 0 #8c1a12,0 10px 22px rgba(0,0,0,.35)}
+.ttl span{display:block}
+.mtop p{font-size:15px;opacity:.75;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mid{flex:1 1 auto;width:100%;min-height:clamp(110px,24vh,300px);display:grid;place-items:center}
+#mascot{display:none;width:clamp(80px,20vmin,130px);aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;animation:hop 1.1s cubic-bezier(.3,0,.5,1) infinite}
+#mascot svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))}
+#mascot.locked svg{filter:grayscale(1) brightness(.6) drop-shadow(0 8px 6px rgba(0,0,0,.45))}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1.12,.86)}12%{transform:translateY(0) scale(.94,1.08)}50%{transform:translateY(-26%) scale(1,1)}88%{transform:translateY(0) scale(1,1)}}
-.modes{display:flex;flex-direction:column;gap:clamp(10px,2vh,16px);width:min(300px,82vw)}
-.mbtn{font:700 clamp(26px,7vmin,36px)/1 Fredoka,system-ui,sans-serif;color:#fff8e6;letter-spacing:.05em;padding:.32em .8em .36em;border-radius:999px;border:4px solid #5a250a;cursor:pointer;
-  background:linear-gradient(#ffe27a,#ffb733 50%,#f5891c);box-shadow:inset 0 5px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(170,60,0,.35),0 6px 0 #5a250a;
-  text-shadow:2px 0 0 #6b2a08,-2px 0 0 #6b2a08,0 2px 0 #6b2a08,0 -2px 0 #6b2a08,0 4px 0 #6b2a08;transition:transform .08s}
-.mbtn small{display:block;font-size:.42em;font-weight:500;letter-spacing:.02em;margin-top:.25em;text-shadow:0 1px 0 #6b2a08,0 0 3px #6b2a08}
-.mbtn:active{transform:translateY(4px);box-shadow:inset 0 5px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(170,60,0,.35),0 2px 0 #5a250a}
-.mbtn:focus-visible,.pick:focus-visible,#mascot:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.picker{display:flex;flex-direction:column;align-items:center;gap:8px}
-.picker h2{font-size:16px;font-weight:700;color:#5a250a}
-.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:360px}
-.pick{width:52px;height:52px;border-radius:16px;border:3px solid rgba(90,37,10,.35);background:rgba(255,255,255,.75);padding:5px;cursor:pointer;transition:transform .1s}
+.mbot{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px);width:100%}
+.modes{display:flex;gap:10px;width:min(420px,100%)}
+.mbtn{flex:1 1 0;font:700 clamp(22px,6vmin,30px)/1 Fredoka,system-ui,sans-serif;color:#fff6e8;letter-spacing:.04em;padding:.45em .4em .5em;border-radius:18px;border:2px solid #6b4426;background:rgba(47,27,13,.9);box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;text-shadow:0 3px 0 #8c1a12;transition:transform .08s,border-color .15s}
+.mbtn small{display:block;font-size:max(12px,.48em);font-weight:500;letter-spacing:0;line-height:1.2;margin-top:.4em;opacity:.75;text-shadow:none}
+.mbtn:hover{border-color:#ffd23f}
+.mbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.mbtn:focus-visible,.pick:focus-visible,#buy:focus-visible,#mascot:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.picker{display:flex;flex-direction:column;align-items:center;gap:6px}
+.picker h2{font-size:14px;font-weight:500;opacity:.75;letter-spacing:.03em}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:15px 8px;max-width:400px}
+.pick{position:relative;width:46px;height:46px;border-radius:14px;border:2px solid #6b4426;background:rgba(47,27,13,.9);padding:5px;cursor:pointer;transition:transform .1s,border-color .15s}
 .pick svg{width:100%;height:100%;display:block}
-.pick[aria-pressed=true]{border-color:#5a250a;background:#fff4c4;transform:translateY(-3px);box-shadow:0 3px 0 #5a250a}
-#pickname{font-size:15px;font-weight:700;color:#5a250a;min-height:18px}
-#wallet{position:absolute!important;top:12px;right:12px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(90,37,10,.78);color:#ffe27a;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:2}
-.coin{width:22px;height:22px;flex:none;vertical-align:-5px}
-.pick{position:relative}
-.pick .tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:1px 6px 1px 3px;border-radius:999px;background:#5a250a;color:#ffe27a;font-size:11px;font-weight:700;white-space:nowrap;line-height:15px}
+.pick[aria-pressed=true]{border-color:#ffd23f;transform:translateY(-3px);box-shadow:0 0 0 3px rgba(255,210,63,.22)}
+.pick .tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:0 6px 0 3px;border-radius:999px;background:#2f1b0d;border:1px solid #6b4426;color:#ffd23f;font-size:11px;font-weight:700;white-space:nowrap;line-height:15px}
 .pick .tag .coin{width:12px;height:12px;vertical-align:0}
-.pick.locked svg:not(.coin){filter:grayscale(1) brightness(1.15);opacity:.5}
-.picks{row-gap:16px}
-#mascot.locked svg{filter:grayscale(1) brightness(1.15) drop-shadow(0 6px 0 rgba(60,30,0,.18));opacity:.6}
-.buyrow{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;flex-wrap:wrap}
-#buy{font:700 17px Fredoka,system-ui,sans-serif;color:#fff8e6;padding:8px 18px;border-radius:999px;border:3px solid #5a250a;background:linear-gradient(#8fe06a,#4fae3a);box-shadow:0 4px 0 #5a250a;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pick.locked svg:not(.coin){filter:grayscale(1) brightness(.8);opacity:.5}
+.buyrow{display:flex;align-items:center;justify-content:center;gap:10px;min-height:38px;flex-wrap:wrap}
+#pickname{font-size:15px;font-weight:700;min-height:18px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#buy{font:700 16px Fredoka,system-ui,sans-serif;color:#2f1b0d;padding:7px 16px;border-radius:999px;border:0;background:#ffd23f;box-shadow:0 3px 0 #8c1a12;cursor:pointer;display:flex;align-items:center;gap:6px}
 #buy[hidden]{display:none}
-#buy:disabled{background:#c9b9a8;cursor:default;opacity:.8}
-#buy:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#buy:disabled{background:rgba(255,246,232,.16);color:rgba(255,246,232,.6);box-shadow:none;cursor:default}
+#buy:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8c1a12}
+#wallet{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 7px;border-radius:999px;background:rgba(47,27,13,.9);border:2px solid #6b4426;color:#ffd23f;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.coin{width:22px;height:22px;flex:none;vertical-align:-5px}
 #coins{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:700;margin-top:6px;color:#ffe27a;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(60,20,0,.8);transform-origin:left center}
 #coins.up{animation:bump .3s ease-out}
-#nogl{display:none;max-width:300px;font-size:14px;color:#5a250a}
-@media(max-height:560px){#menu{gap:8px}.ttl span{font-size:34px}.ttl span+span{font-size:40px}#mascot{width:56px}.mbtn{font-size:22px}.pick{width:42px;height:42px;padding:4px}}
-@media(prefers-reduced-motion:reduce){#mascot,.cloud{animation:none}}
+#nogl{display:none;max-width:300px;font-size:14px;opacity:.85}
+/* no 3D (or the game is still loading): a plain dark wood backdrop and a drawn snack instead */
+#menu.flat{background:radial-gradient(ellipse at 50% 42%,#6b3f1f 0%,#3a2210 55%,#2a170a 100%)}
+#menu.flat #mascot{display:block}
+@media(max-height:600px){#menu{padding-top:10px}.ttl{font-size:34px}.mtop p{display:none}.mid{min-height:70px}.mbtn{font-size:20px}.pick{width:40px;height:40px;padding:4px}}
+@media(prefers-reduced-motion:reduce){#mascot{animation:none}}
 </style>
 </head>
 <body>
@@ -173,19 +169,13 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
   <div id="combo"></div>
   <div id="pts"></div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <section id="menu" aria-label="Start screen">
-    <div class="scene" aria-hidden="true">
-      <div class="sun"></div>
-      <div class="cloud" style="top:9%;animation-duration:70s;animation-delay:-20s"></div>
-      <div class="cloud" style="top:24%;animation-duration:95s;animation-delay:-60s;transform:scale(.8)"></div>
-      <div class="cloud" style="top:40%;animation-duration:80s;animation-delay:-5s"></div>
-      <svg viewBox="0 0 400 120" preserveAspectRatio="none" style="bottom:0;height:34%"><path d="M0 52C60 20 120 22 180 44s130 20 220-14v90H0z" fill="#9fd66a"/><path d="M0 80c70-30 150-34 230-8s120 6 170-12v60H0z" fill="#7cc150"/><path d="M0 104c90-18 190-20 280-4 50 9 90 4 120-4v24H0z" fill="#5aa63c"/></svg>
-    </div>
+  <section id="menu" class="flat" aria-label="Start screen">
     <div id="wallet" aria-label="Coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg><b id="coinN">0</b></div>
-    <h1 class="ttl"><span>Bouncy</span><span>Apple</span></h1>
-    <button id="mascot" aria-label="Boing!"></button>
+    <div class="mtop"><h2 class="ttl"><span>Bouncy Apple</span></h2><p>Pick a game and a snack</p></div>
+    <div class="mid"><button id="mascot" aria-label="Boing!"></button></div>
+    <div class="mbot">
     <div class="modes">
-      <button class="mbtn" data-mode="boing">BOING<small>Tap, tap, tap: bounce it forever</small></button>
+      <button class="mbtn" data-mode="boing">BOING<small>Tap fast, squash it, boing boing</small></button>
       <button class="mbtn" data-mode="go-up">GO UP<small>Jump, flip and land it for points</small></button>
     </div>
     <div class="picker">
@@ -201,6 +191,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
       <div class="buyrow"><span id="pickname" aria-live="polite"></span><button id="buy" hidden></button></div>
     </div>
     <p id="nogl">This browser can't draw the 3D game. Try another browser or turn on hardware acceleration.</p>
+    </div>
   </section>
 </main>
 
@@ -226,7 +217,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 <script>
 /* ---------- start screen: picks the mode and the snack (works even before the 3D game loads) ----------
    #boing and #go-up in the address open a mode; no hash shows the start screen. */
-window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false};
+window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
 {
   /* game money: one coin wallet for every mode, kept in this browser.
      Boing pays 1 coin per boing, Go Up pays from its points. Coins buy the other snacks;
@@ -262,6 +253,7 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false};
     const own=BA.owns(viewing);
     mascot.innerHTML=picks.find(b=>b.dataset.char===viewing).querySelector('svg').outerHTML;
     mascot.classList.toggle('locked',!own);
+    BA.preview&&BA.preview(viewing,!own);
     if(own){$('pickname').textContent=NAMES[viewing];buy.hidden=true}
     else{
       const need=PRICE[viewing]-BA.coins;
@@ -288,6 +280,8 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false};
   BA.route=function(){
     const h=location.hash.slice(1),m=(h==='boing'||h==='go-up')&&!BA.noGL?h:null;
     BA.mode=m;menu.hidden=!!m;
+    menu.classList.toggle('flat',!BA.ready);
+    document.getElementById('stage').classList.toggle('menu-on',!m);
     document.getElementById('nogl').style.display=BA.noGL?'block':'none';
     if(m){BA.enter&&BA.enter(m,BA.char)}else{BA.leave&&BA.leave();BA.drawMenu()}
   };
@@ -604,7 +598,9 @@ const SNACKS={
 let C=SNACKS.apple,charKey=null;
 const built={};
 const tint=new THREE.Color();
-function tintChar(b){tint.setRGB(1-0.35*b,1-0.55*b,1-0.6*b);for(const m of C.mats)m.color.copy(m.userData.base).multiply(tint)}
+/* a snack you haven't bought yet stands on the start screen as a dark shape */
+let lockDim=false;
+function tintChar(b){tint.setRGB(1-0.35*b,1-0.55*b,1-0.6*b);if(lockDim)tint.multiplyScalar(0.22);for(const m of C.mats)m.color.copy(m.userData.base).multiply(tint)}
 function setChar(key){
   if(!SNACKS[key])key='apple';
   if(key===charKey)return;
@@ -719,11 +715,13 @@ let x0=0,z0=0,jumpDone=true;
 let combo=0,peak=0,best=0,taps=0,flips=0,shake=0,score=0,streak=0,bestScore=0,bruiseT=0,bruisedOnce=false;
 const BEST_KEY='bouncy-apple:best-score';
 try{bestScore=+localStorage.getItem(BEST_KEY)||0}catch(e){}
-/* Boing mode records: most boings in a row, and the highest it got (in cm) */
-const BOING_KEY='bouncy-apple:best-boing',HIGH_KEY='bouncy-apple:best-boing-height';
-const TOTAL_KEY='bouncy-apple:total-boings';
-let bestChain=0,bestHigh=0,totalBoings=0;
-try{bestChain=+localStorage.getItem(BOING_KEY)||0;bestHigh=+localStorage.getItem(HIGH_KEY)||0;totalBoings=+localStorage.getItem(TOTAL_KEY)||0}catch(e){}
+/* Boing mode records: most boings in a row, and all boings ever */
+const BOING_KEY='bouncy-apple:best-boing',TOTAL_KEY='bouncy-apple:total-boings';
+let bestChain=0,totalBoings=0;
+try{bestChain=+localStorage.getItem(BOING_KEY)||0;totalBoings=+localStorage.getItem(TOTAL_KEY)||0}catch(e){}
+/* the current run of boings: how many, and when the last tap came (game clock, seconds) */
+let bN=0,bOn=false,bLast=-9;
+const B_END=0.8;
 /* coins (the wallet lives with the start screen, in BA): Boing pays 1 per boing,
    Go Up pays 1 coin per 50 points of a landed trick (at least 1) */
 const coinsEl=$('coins'),coinsN=coinsEl.querySelector('span');
@@ -731,7 +729,6 @@ function earn(n){
   BA.addCoins(n);coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   coinsEl.classList.remove('up');void coinsEl.offsetWidth;coinsEl.classList.add('up');
 }
-const fmtM=cm=>cm<100?Math.round(cm)+' cm':(cm/100).toFixed(cm<1000?2:1)+' m';
 const appleNdc=new THREE.Vector3(),appleTop=new THREE.Vector3(),apC=new THREE.Vector3();
 let aSX=SW()/2,aSY=SH()/2,aSR=60;
 const wrap=a=>a-TAU*Math.round(a/TAU);
@@ -786,8 +783,9 @@ function land(v){
   vc+=imp*0.5;
   if(!reduce)shake=Math.min(0.3,imp*0.016);
   const onApple=restX!==0||restZ!==0;
+  /* Boing and the start screen: it comes straight down on its forks and stays down */
+  if(MODE!=='go-up'){vy=0;air=false;recover=false;jumpDone=true;rxT=rzT=0;bLast=Math.max(bLast,clock);dust(imp*0.7);thud(imp);return}
   if(jumpDone){thud(imp*0.6);settle(imp,onApple);return}  /* settling bounce, already scored */
-  if(MODE==='boing'){jumpDone=true;dust(imp);thud(imp);boingResult();settle(imp,false);return}
   jumpDone=true;
   const dX=rx-x0,dZ=rz-z0;
   const nx=Math.floor((Math.abs(dX)+CLEAN)/TAU),nz=Math.floor((Math.abs(dZ)+CLEAN)/TAU);
@@ -811,6 +809,7 @@ function spin(r,rT,v,f,dt){
 }
 function step(dt){
   clock+=dt;
+  if(bOn&&!air&&clock-bLast>B_END)boingResult();
   if(air){
     vy+=G*dt;py+=vy*dt;
     if(py>peak)peak=py;
@@ -854,12 +853,10 @@ function jumpResult(num,sub,color){
 }
 const boingCol=n=>n<10?null:n<20?'#ffd23f':n<30?'#ffae5c':'#ff7fc4';
 function jumpTick(dt){
-  if(MODE==='boing'){
-    if(!jumpDone&&air){
+  if(MODE!=='go-up'){
+    if(MODE==='boing'&&bOn){
       if(!jumpLive){jumpLive=true;jumpHold=0;jumpVal=null;jumpEl.classList.add('on');jumpEl.classList.remove('idle')}
-      const sub=fmtM(Math.max(0,py)*4);
-      if(combo!==jumpVal){const bump=jumpVal!==null;jumpVal=combo;jumpSet(String(combo),sub,boingCol(combo),bump)}
-      else if(sub!==jumpSubT){jumpSub.textContent=sub;jumpSubT=sub}
+      if(bN!==jumpVal){const bump=jumpVal!==null;jumpVal=bN;jumpSet(String(bN),bN===1?'boing':'boings',boingCol(bN),bump)}
     }else if(jumpHold>0){jumpHold-=dt;if(jumpHold<=0)jumpEl.classList.remove('on')}
     return;
   }
@@ -901,26 +898,35 @@ function addSpin(v,f,d,first){
   lastFlipT=clock;lastFlipD=d;
   return clamp(nv,-SPIN_MAX,SPIN_MAX);
 }
-/* Boing mode: a tap on the ground pops it straight up; each tap while it's in the air bounces it
-   up again, a little harder the longer the run, so fast tapping climbs into the sky.
-   No flips: it only wobbles and turns a little, and always comes down on its forks. */
+/* Boing mode: the first tap of a run hops it up once, and it comes straight back down.
+   Every tap after that, while you keep tapping, squashes it on the spot without leaving the
+   floor, with a boing each time. Each boing is counted and pays a coin. A run ends once it
+   has stood still for a moment; then the count is shown and the best is kept. */
 function boingKick(){
-  const fresh=!air||jumpDone;
-  if(fresh){combo=0;peak=Math.max(0,py);x0=rx;z0=rz;jumpDone=false}
-  vy=!air?12.5:Math.min(26,Math.max(vy,0)*0.3+11+0.25*Math.min(combo,24));
-  air=true;recover=false;combo++;taps++;vc-=4.5;
-  vry+=(Math.random()<.5?-1:1)*(1.5+Math.random()*2.5);vrx+=(Math.random()-.5)*1.6;vrz+=(Math.random()-.5)*1.6;
-  score++;totalBoings++;bumpScore(true);boingNote(combo);earn(1);
-  if(combo%10===0){pop(`${combo} boings!`,'#ffd23f');cheer()}
+  const start=!bOn;bLast=clock;
+  if(start){bOn=true;bN=0}
+  bN++;taps++;score++;totalBoings++;bumpScore(true);boingNote(bN);earn(1);
+  if(start&&!air){vy=10.5;air=true;recover=false;jumpDone=true;vc-=4.5}
+  else squash(1);
+  if(bN%10===0){pop(`${bN} boings!`,'#ffd23f');cheer()}
+}
+/* a press on the ground: it squashes down and springs back, with a little wobble.
+   In the air the tap only stretches it a little. */
+function squash(k){
+  if(air){vc-=2.5*k}
+  else{vc+=(12+Math.random()*2)*k;dust(4*k);if(!reduce)shake=Math.max(shake,0.04*k)}
+  vry+=(Math.random()<.5?-1:1)*(0.8+Math.random()*1.2)*k;vrx+=(Math.random()-.5)*1.2*k;vrz+=(Math.random()-.5)*1.2*k;
 }
 function boingResult(){
-  const n=combo,cm=Math.round(peak*4);
-  let sub=`${n===1?'boing':'boings'} · ${fmtM(cm)} high`;
-  if(cm>bestHigh){bestHigh=cm;try{localStorage.setItem(HIGH_KEY,String(cm))}catch(e){}}
+  const n=bN;bOn=false;
   try{localStorage.setItem(TOTAL_KEY,String(totalBoings))}catch(e){}
-  if(n>bestChain){bestChain=n;try{localStorage.setItem(BOING_KEY,String(n))}catch(e){}if(n>=5){sub='New best!';cheer()}}
-  jumpResult(String(n),sub,n>=bestChain&&n>=5?'#7dff8a':null);stat();
+  let sub=n===1?'boing':'in a row',col=boingCol(n);
+  if(n>bestChain){bestChain=n;try{localStorage.setItem(BOING_KEY,String(n))}catch(e){}if(n>=5){sub='New best!';col='#7dff8a';cheer()}}
+  jumpResult(String(n),sub,col);stat();
 }
+/* the start screen: tapping the snack squashes it with a boing (no coins there) */
+let menuN=0;
+function menuPoke(){menuN++;boingNote(menuN);squash(0.9)}
 function kick(ox,oy,charge=0){
   const ax=Math.abs(ox),ay=Math.abs(oy),flip=Math.max(ax,ay)>0.8,vert=ay>=ax;
   const fresh=!air||jumpDone,onApple=restX!==0||restZ!==0;
@@ -967,6 +973,7 @@ function tap(e){
   const ox=(e.clientX-R.left-aSX)/aSR,oy=-(e.clientY-R.top-aSY)/aSR;
   if(hinted){hinted=false;$('hint').style.opacity=0}
   if(MODE==='boing'){boingKick();return}
+  if(MODE==='menu'){menuPoke();return}
   if(!air){
     if(charging)return;
     charging=true;chargeT=0;chOx=ox;chOy=oy;chId=e.pointerId;
@@ -1032,9 +1039,29 @@ function resize(){
   const vf=THREE.MathUtils.degToRad(camera.fov),hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
   dist=Math.max(15,6.2/Math.tan(hf/2));
   /* phones: 10% closer, and the view shifted so the resting apple sits about a third of the way up */
-  if(camera.aspect<1){dist/=1.1;camera.setViewOffset(w,h,0,-0.18*h,w,h)}else camera.clearViewOffset();
+  if(camera.aspect<1)dist/=1.1;
+  /* the start screen comes in closer, so the snack is the centrepiece */
+  if(MODE==='menu')dist*=0.75;
   scene.fog.near=dist+4;scene.fog.far=dist+70;
+  viewOff();
+  if(MODE==='menu')menuAim();
+}
+/* phones: the view is shifted so the resting snack sits about a third of the way up.
+   On the start screen the shift puts it in the open middle, between the title and the buttons. */
+let menuOff=null;
+function viewOff(){
+  const w=SW(),h=SH();
+  if(MODE==='menu'&&menuOff!==null)camera.setViewOffset(w,h,0,menuOff,w,h);
+  else if(camera.aspect<1)camera.setViewOffset(w,h,0,-0.18*h,w,h);else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+}
+function menuAim(){
+  const mid=document.querySelector('#menu .mid');
+  const R=stage.getBoundingClientRect(),M=mid&&mid.getBoundingClientRect();
+  if(!M||!M.height||!R.height){menuOff=null;viewOff();return}
+  menuOff=0;viewOff();camUpdate(1);
+  /* the body's centre goes a little above the middle of the gap, so the forks fit below it */
+  menuOff=aSY-(M.top-R.top+M.height*0.5-aSR*0.45);viewOff();camUpdate(1);
 }
 addEventListener('resize',resize);
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
@@ -1056,7 +1083,7 @@ function camUpdate(dt){
   for(let i=0;i<4;i++){
     appleTop.set(0,0,0);apple.localToWorld(appleTop);appleTop.y+=1.1;
     const d=camera.position.distanceTo(appleTop);appleTop.project(camera);
-    if(appleTop.y<=TOP_NDC)break;
+    if(appleTop.y<=TOP_NDC||MODE==='menu')break;
     y+=(appleTop.y-TOP_NDC)*d*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*1.02;placeCam(y);
   }
   if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2);camera.updateMatrixWorld()}
@@ -1100,23 +1127,33 @@ $('share').addEventListener('click',async()=>{
 /* ---------- modes ---------- */
 function resetRun(){
   py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;x0=z0=0;
-  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
+  air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;bOn=false;bN=0;
   combo=0;peak=0;streak=0;score=0;shownScore=0;flips=0;taps=0;chain=0;bruiseT=0;tintChar(0);
   camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
   hinted=true;const h=$('hint');h.style.opacity=1;
   h.innerHTML=MODE==='boing'
-    ?`Tap to boing<small>Keep tapping while it's in the air to bounce it again.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
+    ?`Tap to boing<small>Keep tapping fast to squash it on the spot, boing after boing.<br>Every boing earns a coin. Spend coins on new snacks.</small>`
     :`Tap the ${C.noun} to bounce<small>Tap above it to backflip · below it to front flip · beside it to side flip<br>Hold to squash it and jump higher · Land on the forks to score, not on the ${C.noun} · Points earn coins</small>`;
   coinsN.textContent=Math.floor(BA.coins).toLocaleString('en-US');
   drawScore();stat();
 }
-BA.enter=(m,k)=>{MODE=m;setChar(k);resetRun();pose();camUpdate(1);paused=false};
-BA.leave=()=>{paused=true;charging=false};
+function resetPose(){
+  py=vy=comp=vc=rx=rz=vrx=vrz=ry=vry=0;rxT=rzT=0;restX=restZ=0;air=false;flipX=flipZ=false;recover=false;jumpDone=true;charging=false;
+  bOn=false;bN=0;camY=PIV;jumpLive=false;jumpHold=0;jumpEl.classList.remove('on');
+}
+BA.enter=(m,k)=>{MODE=m;lockDim=false;setChar(k);tintChar(0);resetRun();resize();pose();camUpdate(1);paused=false};
+BA.leave=()=>{
+  if(bOn)boingResult();
+  MODE='menu';resetPose();pose();resize();camUpdate(1);paused=false;
+};
+/* the start screen shows the snack being looked at (dark until it's bought) */
+BA.preview=(k,locked)=>{setChar(k);lockDim=!!locked;tintChar(0)};
 BA.audio=audioInit;
 BA.sfx=n=>{audioInit();boingNote(n)};
 $('home').addEventListener('pointerdown',e=>e.stopPropagation());
 $('home').addEventListener('click',()=>BA.home());
-BA.route();
+BA.ready=true;BA.route();BA.drawMenu();
+if(document.fonts)document.fonts.ready.then(()=>{if(MODE==='menu')resize()});
 }catch(err){
   /* no WebGL (or three.js did not load): stay on the start screen and say so */
   console.error(err);BA.noGL=true;BA.route();
