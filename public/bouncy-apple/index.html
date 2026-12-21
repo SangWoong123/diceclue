@@ -147,6 +147,37 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 #menu.flat #mascot{display:block}
 @media(max-height:600px){#menu{padding-top:10px}.ttl{font-size:34px}.mtop p{display:none}.mid{min-height:70px}.mbtn{font-size:20px}.pick{width:40px;height:40px;padding:4px}}
 @media(prefers-reduced-motion:reduce){#mascot{animation:none}}
+
+/* ===== Christmas look (December): snow, a string of lights, a Santa hat on the title,
+   snow-capped buttons in red and green. Only the start screen changes; the games look the same. */
+.xmas #menu{background:linear-gradient(rgba(8,26,16,.74) 0%,rgba(10,30,18,.2) 24%,rgba(10,30,18,0) 36%,rgba(30,14,4,0) 50%,rgba(30,14,4,.5) 64%,rgba(24,12,4,.88) 100%)}
+.xmas #menu.flat{background:radial-gradient(ellipse at 50% 42%,#2c5a3a 0%,#173523 55%,#0d2015 100%)}
+.xmas .mtop,.xmas .mid,.xmas .mbot{position:relative;z-index:1}
+.xmas .mtop{padding-top:22px}
+.xmas #wallet{top:30px;z-index:2}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.6);animation:fall var(--d) linear infinite}
+@keyframes fall{to{transform:translate(var(--x),calc(100vh + 24px))}}
+#xlights{position:absolute;left:0;right:0;top:0;height:30px;pointer-events:none;z-index:2}
+#xlights svg{position:absolute;inset:0;width:100%;height:30px}
+#xlights b{position:absolute;top:0;width:9px;height:13px;margin-left:-4.5px;border-radius:45% 45% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle 1.8s ease-in-out infinite}
+#xlights b:nth-of-type(odd){top:13px}
+#xlights b:nth-of-type(even){top:11px}
+#xlights b::before{content:'';position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#3a3a30}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
+.xmas .ttl{position:relative;text-shadow:0 4px 0 #8c1a12,0 10px 22px rgba(0,0,0,.35)}
+.xmas .ttl::before{content:'';position:absolute;left:-.32em;top:-.5em;width:.95em;height:.8em;transform:rotate(-22deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath d='M6 40C10 22 22 6 40 6c8 0 13 6 14 14l-6 2c-1-5-4-8-8-8-8 0-14 12-16 26z' fill='%23d0171f'/%3E%3Cpath d='M44 14c4 2 6 6 6 9' stroke='%238c1a12' stroke-width='2' fill='none'/%3E%3Crect x='2' y='36' width='34' height='11' rx='5.5' fill='%23fff'/%3E%3Ccircle cx='52' cy='24' r='6' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.xmas .mbtn{position:relative;padding-top:.6em}
+.xmas .mbtn::before{content:'';position:absolute;left:6px;right:6px;top:-6px;height:13px;pointer-events:none;
+  background:radial-gradient(circle at 10% 100%,#fff 6px,transparent 6.5px),radial-gradient(circle at 30% 100%,#fff 8px,transparent 8.5px),radial-gradient(circle at 52% 100%,#fff 6px,transparent 6.5px),radial-gradient(circle at 74% 100%,#fff 8px,transparent 8.5px),radial-gradient(circle at 92% 100%,#fff 6px,transparent 6.5px),linear-gradient(#fff,#fff) bottom/100% 5px no-repeat;
+  border-radius:8px 8px 3px 3px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.xmas .mbtn[data-mode=boing]{border-color:#c0392b;background:rgba(92,18,14,.88)}
+.xmas .mbtn[data-mode=go-up]{border-color:#2e8b57;background:rgba(14,58,34,.88)}
+.xmas .mbtn:hover{border-color:#ffd23f}
+.xmas .pick[data-char=tree]::after{content:'NEW';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:0 6px;border-radius:999px;background:#c0392b;color:#fff;font-size:10px;font-weight:700;line-height:15px;letter-spacing:.04em}
+@media(max-height:600px){.xmas .mtop{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){#snow i{animation:none;top:var(--t)}#xlights b{animation:none}}
 </style>
 </head>
 <body>
@@ -182,6 +213,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
       <h2>Pick your snack</h2>
       <div class="picks" role="group" aria-label="Snack">
       <button class="pick" data-char="apple" aria-pressed="false" aria-label="Apple" title="Apple"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 19c-6-5-21-4-23 10-2 13 8 28 16 28 3 0 4-1 7-1s4 1 7 1c8 0 18-15 16-28-2-14-17-15-23-10z" fill="#d0171f"/><path d="M15 26c-3 8 1 19 8 25-7-1-12-10-12-19 0-3 2-6 4-6z" fill="#f6b93b"/><path d="M45 24c3 2 5 6 4 10" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 19c0-5 2-9 5-12" stroke="#5a3a1c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M36 12c5-6 13-5 15-3-3 6-10 7-15 3z" fill="#62b03c"/></svg></button>
+      <button class="pick" data-char="tree" aria-pressed="false" aria-label="Christmas tree" title="Christmas tree"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="52" width="8" height="9" rx="1.5" fill="#6b3f1f"/><path d="M32 30L10 54h44z" fill="#1f6b34"/><path d="M32 19L14 42h36z" fill="#2a7d3c"/><path d="M32 9L19 29h26z" fill="#379246"/><path d="M12 53h40M16 41h32" stroke="#e8f3ea" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="47" r="3" fill="#d0171f"/><circle cx="40" cy="49" r="3" fill="#ffd23f"/><circle cx="34" cy="36" r="2.6" fill="#2f6fd6"/><circle cx="25" cy="34" r="2.4" fill="#ffd23f"/><circle cx="37" cy="24" r="2.2" fill="#d0171f"/><path d="M32 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#ffd23f" stroke="#b07800" stroke-width="1"/></svg></button>
       <button class="pick" data-char="hotdog" aria-pressed="false" aria-label="Hotdog" title="Hotdog"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="31" width="54" height="20" rx="10" fill="#e8a85a"/><rect x="2" y="26" width="60" height="13" rx="6.5" fill="#b8452c"/><rect x="8" y="27" width="46" height="4" rx="2" fill="#d9704a"/><path d="M9 31l6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4" stroke="#f7cf1d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="37" width="54" height="16" rx="8" fill="#f0bd72"/><path d="M12 41h40" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></svg></button>
       <button class="pick" data-char="pear" aria-pressed="false" aria-label="Pear" title="Pear"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 13c-6 0-8 7-9 13-1 5-11 9-11 20 0 9 9 14 20 14s20-5 20-14c0-11-10-15-11-20-1-6-3-13-9-13z" fill="#c5d545"/><path d="M42 40c3 5 2 11-3 14 6-1 9-5 9-10 0-3-2-5-6-4z" fill="#e0a040" opacity=".75"/><path d="M26 30c-3 4-6 7-6 13" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 13c0-4 1-7 3-9" stroke="#5a3a1c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M35 8c4-4 10-3 12-1-3 4-8 5-12 1z" fill="#62b03c"/></svg></button>
       <button class="pick" data-char="watermelon" aria-pressed="false" aria-label="Watermelon" title="Watermelon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="wmc"><ellipse cx="32" cy="35" rx="28" ry="21"/></clipPath></defs><ellipse cx="32" cy="35" rx="28" ry="21" fill="#6db04a"/><g clip-path="url(#wmc)" stroke="#1d5a26" stroke-width="5" fill="none"><path d="M12 13c5 10 5 24-1 34M24 12c3 12 3 28 0 46M37 12c-3 12-3 28 0 46M51 13c-5 10-5 24 1 34"/></g><path d="M14 28c3-6 9-9 15-10" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
@@ -219,11 +251,37 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
    #boing and #go-up in the address open a mode; no hash shows the start screen. */
 window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
 {
+  function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  /* Christmas look on the start screen, by date like DiceClue's own theme: Dec 1-31 (UTC).
+     ?theme=christmas or ?theme=default in the address forces it on or off for a preview. */
+  const XMAS=(()=>{
+    try{const f=new URLSearchParams(location.search).get('theme');if(f==='christmas')return true;if(f==='default')return false}catch(e){}
+    const d=new Date(),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+    return t>=Date.UTC(2026,11,1)&&t<=Date.UTC(2026,11,31);
+  })();
+  BA.xmas=XMAS;
+  if(XMAS){
+    document.documentElement.classList.add('xmas');
+    const m=document.getElementById('menu');
+    /* snow: a few dozen flakes drifting down over the scene, behind the buttons */
+    const snow=document.createElement('div');snow.id='snow';snow.setAttribute('aria-hidden','true');
+    const rs=mulb(7);let fl='';
+    for(let i=0;i<46;i++){const z=rs();fl+=`<i style="left:${(rs()*100).toFixed(1)}%;--t:${(rs()*95).toFixed(1)}%;--s:${(3+z*6).toFixed(1)}px;--d:${(7+(1-z)*9).toFixed(1)}s;--x:${((rs()-.5)*60).toFixed(0)}px;animation-delay:-${(rs()*16).toFixed(1)}s;opacity:${(.45+z*.5).toFixed(2)}"></i>`}
+    snow.innerHTML=fl;m.prepend(snow);
+    /* a string of lights hanging along the top */
+    const lights=document.createElement('div');lights.id='xlights';lights.setAttribute('aria-hidden','true');
+    const cols=['#ff4b3e','#ffd23f','#3fd46b','#4aa8ff'],n=15;let sv='<svg viewBox="0 0 600 40" preserveAspectRatio="none"><path d="M0 4';
+    for(let i=0;i<n;i++){const x0=i*600/n,x1=(i+1)*600/n;sv+=` Q${(x0+x1)/2} 26 ${x1} 4`}
+    sv+='" stroke="#3c5a32" stroke-width="2" fill="none"/></svg>';
+    for(let i=0;i<n;i++){const x=(i+.5)/n*100;sv+=`<b style="left:${x.toFixed(2)}%;--c:${cols[i%4]};animation-delay:-${((i%4)*.45).toFixed(2)}s"></b>`}
+    lights.innerHTML=sv;m.prepend(lights);
+    const sub=m.querySelector('.mtop p');if(sub)sub.textContent='Merry Christmas! Pick a game and a snack';
+  }
   /* game money: one coin wallet for every mode, kept in this browser.
      Boing pays 1 coin per boing, Go Up pays from its points. Coins buy the other snacks;
      the apple is free. */
-  const NAMES={apple:'Apple',hotdog:'Hotdog',pear:'Pear',watermelon:'Watermelon',pineapple:'Pineapple',durian:'Durian'};
-  const PRICE={apple:0,hotdog:500,pear:1500,watermelon:3000,pineapple:5000,durian:10000};
+  const NAMES={apple:'Apple',tree:'Christmas tree',hotdog:'Hotdog',pear:'Pear',watermelon:'Watermelon',pineapple:'Pineapple',durian:'Durian'};
+  const PRICE={apple:0,tree:0,hotdog:500,pear:1500,watermelon:3000,pineapple:5000,durian:10000};
   const KEY='bouncy-apple:snack',COINS_KEY='bouncy-apple:coins',OWN_KEY='bouncy-apple:owned';
   const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f5b616" stroke="#8a5200" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe27a" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5200" stroke-width="2" stroke-linecap="round"/></svg>';
   const $=id=>document.getElementById(id),menu=$('menu'),mascot=$('mascot'),buy=$('buy');
@@ -231,7 +289,8 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
   const fmt=n=>Math.floor(n).toLocaleString('en-US');
   let owned=['apple'];
   try{BA.coins=Math.max(0,+localStorage.getItem(COINS_KEY)||0);const o=JSON.parse(localStorage.getItem(OWN_KEY)||'[]');if(Array.isArray(o))owned=['apple',...o.filter(k=>NAMES[k]&&k!=='apple')]}catch(e){BA.coins=0}
-  BA.owns=k=>owned.includes(k);
+  /* free snacks (price 0: the apple and the Christmas tree) are always yours */
+  BA.owns=k=>PRICE[k]===0||owned.includes(k);
   let saveT=0;
   function save(){clearTimeout(saveT);saveT=0;try{localStorage.setItem(COINS_KEY,String(BA.coins));localStorage.setItem(OWN_KEY,JSON.stringify(owned))}catch(e){}}
   /* earning saves at most twice a second (a fast Boing run taps a lot) and when the page is hidden */
@@ -271,7 +330,7 @@ window.BA={char:'apple',mode:null,enter:null,leave:null,noGL:false,ready:false};
     if(BA.owns(k)||BA.coins<p)return;
     BA.coins-=p;owned.push(k);save();pick(k);BA.sfx&&BA.sfx(5);
   });
-  let k0='apple';try{const v=localStorage.getItem(KEY);if(NAMES[v]&&BA.owns(v))k0=v}catch(e){}
+  let k0=XMAS?'tree':'apple';try{const v=localStorage.getItem(KEY);if(NAMES[v]&&BA.owns(v))k0=v}catch(e){}
   pick(k0);
   BA.drawMenu=()=>{if(!BA.owns(viewing))viewing=BA.char;draw()};
   for(const b of picks)b.addEventListener('click',()=>{pick(b.dataset.char);BA.sfx&&BA.sfx(1)});
@@ -517,6 +576,39 @@ const SNACKS={
   apple:{noun:'apple',hurt:'Bruised!',juice:0xd0171f,top:0.8,bot:0.85,hx:1.05,hz:1.05,ax:0.62,az:0.62,build(){
     const k=kit();k.add(appleGeo(),k.mk({vertexColors:true}));
     return{...k,wob:stemLeaf(k,0.55,0.42,-0.22)};
+  }},
+  /* Christmas tree: three stacked green tiers on a short trunk, baubles, and a gold star that wiggles */
+  tree:{noun:'tree',hurt:'Timber!',juice:0x2f8a3a,top:1.15,bot:0.9,hx:1.05,hz:1.05,ax:0.55,az:0.55,build(){
+    const k=kit(),r=mulberry(25);
+    k.add(new THREE.CylinderGeometry(0.15,0.19,0.34,6),k.mk({color:0x6b3f1f}),0,-0.73,0);
+    const tiers=[[1.05,1.0,-0.6,0x1f6b34],[0.8,0.82,-0.22,0x2a7d3c],[0.55,0.62,0.22,0x379246]];
+    const bm=[0xd0171f,0xffd23f,0x2f6fd6,0xf2f2f2].map(c=>k.mk({color:c,emissive:c,emissiveIntensity:0.18}));
+    const bg=new THREE.IcosahedronGeometry(0.075,1);
+    tiers.forEach(([R,H,yb,col],t)=>{
+      /* each tier a low-poly cone, its rim a little paler like snow-dusted needles */
+      const cone=new THREE.ConeGeometry(R,H,9,2).translate(0,yb+H/2,0).toNonIndexed(),p=cone.attributes.position;
+      const cl=new Float32Array(p.count*3),c=new THREE.Color();
+      for(let f=0;f<p.count;f+=3){
+        let cy=0;for(let q=0;q<3;q++)cy+=p.getY(f+q);cy/=3;
+        c.set(col).multiplyScalar(0.88+r()*0.22);if(cy<yb+0.12)c.lerp(T(0xe8f3ea),0.45);
+        for(let q=0;q<3;q++)cl.set([c.r,c.g,c.b],(f+q)*3);
+      }
+      cone.setAttribute('color',new THREE.BufferAttribute(cl,3));cone.computeVertexNormals();
+      k.add(cone,k.mk({vertexColors:true}));
+      /* baubles sit just outside the cone's surface */
+      const n=[6,5,3][t];
+      for(let i=0;i<n;i++){
+        const a=i/n*TAU+t*0.7+r()*0.4,h=0.18+r()*0.3,rr=R*(1-h)+0.04,y=yb+h*H;
+        k.add(bg,bm[(i+t)%4],Math.cos(a)*rr,y,Math.sin(a)*rr);
+      }
+    });
+    /* star on a pivot at the top so it wobbles when the tree squashes */
+    const top=new THREE.Group();top.position.y=0.82;k.g.add(top);
+    const s=new THREE.Shape();
+    for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rd=i%2?0.08:0.19;i?s.lineTo(Math.cos(a)*rd,Math.sin(a)*rd):s.moveTo(Math.cos(a)*rd,Math.sin(a)*rd)}
+    const sg=new THREE.ExtrudeGeometry(s,{depth:0.07,bevelEnabled:false}).translate(0,0.16,-0.035);
+    const star=new THREE.Mesh(sg,k.mk({color:0xffd23f,emissive:0xb07800,emissiveIntensity:0.55}));top.add(star);
+    return{...k,wob:top};
   }},
   hotdog:{noun:'hotdog',hurt:'Squished!',juice:0xd8342a,top:0.55,bot:0.62,hx:1.5,hz:0.7,ax:0.95,az:0.3,build(){
     const k=kit(),vm=k.mk({vertexColors:true});
