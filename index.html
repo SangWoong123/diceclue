@@ -32,9 +32,77 @@
     <meta name="twitter:image" content="https://diceclue.com/og-christmas.png" />
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5333770537929143" crossorigin="anonymous"></script>
+    <style>
+      /* Written guide + site footer, plain HTML below the game so it is readable without scripts. */
+      .dc-guide{color-scheme:light;background:#faf9f5;color:#1B1A16;text-align:left;font:16px/1.65 system-ui,'Segoe UI',Roboto,sans-serif;border-top:1px solid rgba(27,26,22,.12)}
+      .dc-guide .in{max-width:720px;margin:0 auto;padding:40px 20px 24px}
+      .dc-guide h2{font:400 34px/1.15 'Instrument Serif',Georgia,serif;color:#1B1A16;margin:0 0 10px;letter-spacing:0}
+      .dc-guide h3{font:600 13px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#1B1A16;margin:30px 0 8px}
+      .dc-guide p,.dc-guide li{color:rgba(27,26,22,.82);margin:0 0 10px}
+      .dc-guide ol,.dc-guide ul{padding-left:22px;margin:0 0 10px}
+      .dc-guide dt{font-weight:600;color:#1B1A16;margin-top:14px}
+      .dc-guide dd{margin:4px 0 0;color:rgba(27,26,22,.82)}
+      .dc-guide a{color:#2f6e33}
+      .site-foot{color-scheme:light;background:#1B1A16;color:#F0EDE4;text-align:center;font:13px/1.6 'JetBrains Mono',ui-monospace,monospace;padding:22px 16px 28px}
+      .site-foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin-bottom:8px}
+      .site-foot a{color:#F0EDE4;text-decoration:none;letter-spacing:.06em}
+      .site-foot a:hover,.site-foot a:focus-visible{text-decoration:underline}
+      .site-foot p{margin:0;opacity:.6}
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <section class="dc-guide" id="how-to-play" aria-labelledby="guide-title">
+      <div class="in">
+        <h2 id="guide-title">How to play DiceClue</h2>
+        <p>DiceClue is a free daily word puzzle played with six letter dice. Everyone in the world gets the same six dice and the same hidden word each day. You make ordinary words from the dice to uncover letters of the hidden word, then guess it in as few rolls as you can. A new puzzle starts every day at midnight UTC.</p>
+
+        <h3>The rules</h3>
+        <ol>
+          <li>Each of the six dice has six fixed letters. You see one face of each die at a time.</li>
+          <li>Tap dice in order to spell a word of three letters or more, then press <b>make word</b>. The word has to be in the game's English word list, and you can't make the same word twice.</li>
+          <li>Every word you make costs one roll. The dice you used roll again and show new letters, so the board keeps changing.</li>
+          <li>If your word contains a letter that is also in the hidden word, that letter moves into <b>THE WORD</b> at the top of the panel. Repeated letters count separately: if the hidden word has two Ts, you need to find a T twice to confirm both.</li>
+          <li>When you think you know the answer, type it into <b>call it</b>. A correct guess solves the puzzle. A wrong guess costs one roll, and you can try again.</li>
+        </ol>
+        <p>The hidden word is always five or six letters long, and the panel shows its length from the start. It is a common English word, never a proper noun, and it never uses J, Q, X or Z. Your score is the number of rolls you used, so a lower number is better.</p>
+
+        <h3>Tips for a low roll count</h3>
+        <ul>
+          <li><b>Spend rolls on new letters.</b> A long word tests more letters at once, but a short word that uses unfamiliar letters can tell you more than a long word full of letters you already know about.</li>
+          <li><b>Notice what doesn't light up.</b> If a word adds no clue letters, none of its letters are in the hidden word (or you have already found every copy). That narrows the answer just as much as a hit does.</li>
+          <li><b>Think in word shapes.</b> Once you have three or four letters, list the common five and six letter words that use them. Endings like -ER, -LE and -ED, and doubled letters, are worth checking.</li>
+          <li><b>Call it early when you can.</b> A wrong guess costs the same as a word, so a confident guess with one or two letters missing is often cheaper than two more words.</li>
+          <li><b>Keep your streak.</b> Your solved days, current streak, best streak and best roll count are kept in your browser. Open the stats button in the header to see them.</li>
+        </ul>
+
+        <h3>FAQ</h3>
+        <dl>
+          <dt>Is DiceClue free?</dt>
+          <dd>Yes. It runs in your browser with no download, no sign-up and no account.</dd>
+          <dt>Does everyone get the same puzzle?</dt>
+          <dd>Yes. The dice and the hidden word are set by the date in UTC, so you can compare results with friends. The share button copies your result as a row of squares without giving away the word.</dd>
+          <dt>What do the squares in the shared result mean?</dt>
+          <dd>Each square is one letter of the hidden word. Yellow means you found that letter by making words before you solved it. Green means you got it without finding it first.</dd>
+          <dt>Where are my scores saved?</dt>
+          <dd>Only in this browser on this device. If you clear site data or play in a private window, your history is not kept. See our <a href="/privacy/">privacy policy</a> for details.</dd>
+          <dt>Are there seasonal puzzles?</dt>
+          <dd>Sometimes. During the autumn and Christmas editions, every other day uses a themed hidden word, and the board gets a seasonal look.</dd>
+        </dl>
+        <p>Want more help? Read our <a href="/guides/">DiceClue strategy guides</a>, or take a break with <a href="/bouncy-apple/">Bouncy Apple</a>, our one-tap 3D game.</p>
+      </div>
+    </section>
+    <footer class="site-foot">
+      <nav aria-label="Site">
+        <a href="/">DiceClue</a>
+        <a href="/bouncy-apple/">Bouncy Apple</a>
+        <a href="/guides/">Guides</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
+      <p>© 2026 DiceClue · Free daily word-dice puzzle</p>
+    </footer>
     <script type="module" src="/src/main.jsx"></script>
     <!-- Web Analytics: Cloudflare automatic setup for diceclue.com only (manual beacon removed 2026-10-09) -->
   </body>

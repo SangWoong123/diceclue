@@ -1,0 +1,25 @@
+/* Shared look for the plain pages (About, Contact, Privacy, Guides) */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#1B1A16;font:17px/1.7 system-ui,'Segoe UI',Roboto,sans-serif;background-image:radial-gradient(rgba(27,26,22,.06) 1px,transparent 1px);background-size:20px 20px}
+.top{border-bottom:1px solid rgba(27,26,22,.12);background:#faf9f5}
+.top nav{display:flex;justify-content:center;gap:22px;height:44px;align-items:center;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+.top a{color:#1B1A16;text-decoration:none;opacity:.7}
+.top a:hover,.top a:focus-visible{opacity:1}
+main{max-width:720px;margin:0 auto;padding:36px 20px 48px;background:#faf9f5}
+h1{font:400 42px/1.1 Georgia,'Times New Roman',serif;margin:0 0 12px}
+h2{font:600 13px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;margin:32px 0 8px}
+p,li{color:rgba(27,26,22,.84);margin:0 0 12px}
+ul{padding-left:22px}
+a{color:#2f6e33}
+.lede{font-size:19px;color:rgba(27,26,22,.7)}
+.crumb{font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.list{list-style:none;padding:0}
+.list li{padding:12px 0;border-bottom:1px solid rgba(27,26,22,.1)}
+.list li a{font-weight:600}
+.list span{font-size:15px;color:rgba(27,26,22,.65)}
+.site-foot{background:#1B1A16;color:#F0EDE4;text-align:center;font:13px/1.6 ui-monospace,Consolas,monospace;padding:22px 16px 28px}
+.site-foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin-bottom:8px}
+.site-foot a{color:#F0EDE4;text-decoration:none;letter-spacing:.06em}
+.site-foot a:hover,.site-foot a:focus-visible{text-decoration:underline}
+.site-foot p{margin:0;opacity:.6;color:#F0EDE4}

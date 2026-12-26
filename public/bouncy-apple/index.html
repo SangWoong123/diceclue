@@ -8,7 +8,7 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bouncy Apple</title>
-<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: press to squash the snack and let go to boing it up, higher the longer you hold, and it bounces a few times as it lands, with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button, a link to DiceClue and a banner ad space below the play area.">
+<meta name="claude:search" content="Bouncy Apple, a one-tap 3D web game: a low-poly snack standing on white plastic forks on a wooden floor. A start screen over the same wooden floor, with the chosen snack standing in the middle, lets you pick a mode and a snack (apple, hotdog, pear, watermelon, pineapple or durian). Boing mode: press to squash the snack and let go to boing it up, higher the longer you hold, and it bounces a few times as it lands, with a boing sound each time, counting boings in a row; every boing earns a coin, and coins buy the other snacks. Go Up mode: tap the snack to hop, tap above, below or beside it to backflip, front flip or side flip, hold to squash for a higher jump; landing on the forks scores points by trick, landing on the snack side loses points. Shows score and best, with a share button and a link to DiceClue. Below the game, a written guide explains both modes, scoring, snacks and coins, with tips and an FAQ.">
 <meta name="description" content="Bouncy Apple: a snack on fork legs. Squash it and boing it up, bounce after bounce, in Boing mode, or flip it and stick the landing on the forks in Go Up. Play as an apple, hotdog, pear, watermelon, pineapple or durian. A free one-tap 3D game that runs in your browser. No download.">
 <meta name="theme-color" content="#4a2c17">
 
@@ -42,8 +42,10 @@ try{var p=location.pathname;if(/(^|\.)diceclue\.com$/.test(location.hostname)&&!
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;margin:0;min-width:0}
-html,body{height:100%;overflow:hidden;background:#4a2c17;overscroll-behavior:none}
-body{display:flex;flex-direction:column;height:100dvh;font:500 16px/1.2 Fredoka,system-ui,sans-serif;color:#fff6e8;-webkit-tap-highlight-color:transparent}
+html{background:#4a2c17;overscroll-behavior:none}
+body{font:500 16px/1.2 Fredoka,system-ui,sans-serif;color:#fff6e8;-webkit-tap-highlight-color:transparent;background:#4a2c17}
+/* the game fills exactly one screen; the written guide and site links sit below it */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 #stage{position:relative;flex:1 1 auto;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(30,12,2,.55) 100%)}
@@ -96,7 +98,21 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 .ad-unit{display:inline-block;width:320px;height:50px}
 @media(min-width:760px){.ad-unit{width:728px;height:90px}}
 @media(max-height:520px){.ad-unit{width:320px;height:50px}}
-.ad-ph{display:grid;place-items:center;border:1px dashed rgba(255,246,232,.35);border-radius:4px;font-size:13px;opacity:.6}
+/* written guide below the game (plain HTML, readable without the 3D game) */
+#guide{background:#fff6e8;color:#2a1405;font:400 16px/1.65 system-ui,sans-serif}
+#guide .in{max-width:720px;margin:0 auto;padding:36px 20px 28px}
+#guide h2{font:700 32px/1.1 Fredoka,system-ui,sans-serif;color:#8c1a12;margin:0 0 12px}
+#guide h3{font:700 21px/1.2 Fredoka,system-ui,sans-serif;color:#4a2c17;margin:28px 0 8px}
+#guide p,#guide li,#guide dd{margin:0 0 10px;color:#3b2210}
+#guide ul,#guide ol{padding-left:22px;margin:0 0 10px}
+#guide dt{font-weight:700;margin-top:14px}
+#guide dd{margin:4px 0 0}
+#guide a{color:#b5361f}
+#sitefoot{background:#2f1b0d;border-top:2px solid #6b4426;color:#fff6e8;text-align:center;padding:20px 16px calc(24px + env(safe-area-inset-bottom));font-size:14px}
+#sitefoot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin-bottom:8px}
+#sitefoot a{color:#fff6e8;text-decoration:none}
+#sitefoot a:hover,#sitefoot a:focus-visible{text-decoration:underline}
+#sitefoot p{opacity:.6;font-size:13px}
 
 /* ===== start screen: drawn over the live 3D scene (the wooden floor, the warm wall and the
    chosen snack standing in the middle), in the game's own colours. It covers only the play area;
@@ -181,6 +197,7 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 </style>
 </head>
 <body>
+<div id="app">
 <nav id="sitenav" aria-label="Games">
   <a href="https://diceclue.com/">DiceClue</a>
   <a href="./" aria-current="page">Bouncy Apple</a>
@@ -230,20 +247,80 @@ h1{font-weight:700;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #8c1a12}
 <footer id="foot">
   <nav>
     <a class="main" href="https://diceclue.com/">Play DiceClue, the daily word-dice puzzle</a>
-    <a href="privacy.html">Privacy</a>
+    <a href="#guide">How to play</a>
+    <a href="/privacy/">Privacy</a>
   </nav>
-  <aside class="ad" aria-label="Advertisement">
-    <span class="ad-label">Advertisement</span>
-    <!-- ===== AD SLOT: bottom banner =====
-         After AdSense approval:
-         1. In AdSense, make a Display ad unit with a FIXED size and copy its data-ad-slot number.
-         2. Replace the <div class="ad-unit ad-ph"> line below with these 2 lines
-            (put your own ca-pub-... and slot numbers in):
-         <ins class="adsbygoogle ad-unit" data-ad-client="ca-pub-0000000000000000" data-ad-slot="0000000000"></ins>
+  <!-- ===== AD SLOT: bottom banner (not shown until AdSense approves the site) =====
+       After approval:
+       1. In AdSense, make a Display ad unit with a FIXED size and copy its data-ad-slot number.
+       2. Put this block back here, with the real slot number:
+       <aside class="ad" aria-label="Advertisement">
+         <span class="ad-label">Advertisement</span>
+         <ins class="adsbygoogle ad-unit" data-ad-client="ca-pub-5333770537929143" data-ad-slot="0000000000"></ins>
          <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-         The CSS above (.ad-unit) already sizes it 320x50 on phones and 728x90 on wide screens. -->
-    <div class="ad-unit ad-ph">Ad space</div>
-  </aside>
+       </aside>
+       The CSS above (.ad-unit) already sizes it 320x50 on phones and 728x90 on wide screens. -->
+</footer>
+</div>
+
+<article id="guide" aria-labelledby="guide-title">
+  <div class="in">
+    <h2 id="guide-title">How to play Bouncy Apple</h2>
+    <p>Bouncy Apple is a free one-tap 3D game that runs in your browser. A low-poly snack stands on white plastic forks on a wooden floor, and your job is to make it bounce. There are two games on the start screen: <b>Boing</b>, where you keep the snack bouncing for as long as you can, and <b>Go Up</b>, where you flip it in the air and try to land back on the forks. It works with a finger on a phone or with a mouse on a computer, and there is nothing to install.</p>
+
+    <h3>Boing</h3>
+    <ol>
+      <li>Press and hold on the floor. The snack squashes down, deeper the longer you hold.</li>
+      <li>Let go and it springs up. A deeper squash sends it higher.</li>
+      <li>Press while it is in the air to slap it back down. Keep holding and it lands straight into a deep squash, ready for an even bigger jump. Let go before it lands and it smacks the floor and bounces back up, like dribbling a ball.</li>
+      <li>Every press counts as a boing and earns one coin. Your run ends when the snack comes to rest, and the game keeps your best number of boings in a row.</li>
+    </ol>
+
+    <h3>Go Up</h3>
+    <ol>
+      <li>Tap the snack to make it hop. Hold first to squash it and jump higher.</li>
+      <li>While it is in the air, tap above it to backflip, below it to front flip, or beside it to side flip. Tapping again in the same direction spins it faster.</li>
+      <li>Land on the forks to score. One flip is worth 100 points, a double flip 300 and a triple 600, plus a bonus for how high you jumped.</li>
+      <li>A straight landing scores double (Perfect). A slightly tilted one scores normally (Good), and a wobbly one scores less (OK). Land flips in a row to build a streak bonus of up to three times the points.</li>
+      <li>Land on the snack instead of the forks and you lose 150 points and your streak. Tap again to flip it back onto its forks.</li>
+    </ol>
+
+    <h3>Snacks and coins</h3>
+    <p>The apple and the Christmas tree are free. Coins from Boing (one per boing) and Go Up (one coin for every 50 points of a landed trick) unlock more snacks: the hotdog (500 coins), pear (1,500), watermelon (3,000), pineapple (5,000) and durian (10,000).</p>
+
+    <h3>Tips</h3>
+    <ul>
+      <li><b>Boing:</b> a slap held all the way into the landing gives the biggest jump. Use it to keep a long run going when a bounce gets low.</li>
+      <li><b>Go Up:</b> go for a high jump before you try a double or triple flip. More air time means more time to finish the spin and straighten up.</li>
+      <li><b>Go Up:</b> a clean single flip in a row beats a crashed triple, because a landing on the snack costs points and resets your streak.</li>
+      <li>Turn the sound on. Every boing makes a sound, which helps with timing.</li>
+    </ul>
+
+    <h3>FAQ</h3>
+    <dl>
+      <dt>Is Bouncy Apple free?</dt>
+      <dd>Yes. You play in the browser with no download and no account.</dd>
+      <dt>Where are my coins and best scores saved?</dt>
+      <dd>Only in this browser on this device. Clearing site data resets them. Nothing is sent to us. See the <a href="/privacy/">privacy policy</a>.</dd>
+      <dt>The game shows a flat picture instead of 3D. What can I do?</dt>
+      <dd>Bouncy Apple needs WebGL. Try another browser, or turn on hardware acceleration in your browser settings.</dd>
+      <dt>Can I share my score?</dt>
+      <dd>Yes. The share button in the top corner shares your best Boing run or your best Go Up score.</dd>
+    </dl>
+    <p>Like word games too? Try <a href="/">DiceClue</a>, our free daily word-dice puzzle, or read the <a href="/guides/">guides</a>.</p>
+  </div>
+</article>
+
+<footer id="sitefoot">
+  <nav aria-label="Site">
+    <a href="/">DiceClue</a>
+    <a href="/bouncy-apple/">Bouncy Apple</a>
+    <a href="/guides/">Guides</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+  <p>© 2026 DiceClue · Free browser games</p>
 </footer>
 
 <script>
